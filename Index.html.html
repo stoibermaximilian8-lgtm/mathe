@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mathe-Lernumgebung (Gemini)</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:17px -apple-system,system-ui,sans-serif;background:#f2f4f8;color:#1c2330;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#1f3a8a;color:#fff;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;flex:1}
+select,input,textarea,button{font:inherit}
+select{padding:8px;border-radius:10px;border:0}
+nav{display:flex;gap:6px;padding:8px 14px;background:#fff;border-bottom:1px solid #dde}
+nav button{flex:1;padding:11px;border:0;border-radius:10px;background:#eef1f8;font-weight:600}
+nav button.on{background:#1f3a8a;color:#fff}
+main{max-width:980px;margin:0 auto;padding:14px}
+.btn{padding:11px 16px;border:0;border-radius:12px;background:#1f3a8a;color:#fff;font-weight:600;display:inline-block;text-align:center}
+.btn.g{background:#e3e8f5;color:#1f3a8a}.btn.r{background:#c62828}.btn.ok{background:#2e7d32}
+.btn:disabled{opacity:.45}.btn.sel{background:#f59e0b;color:#111;box-shadow:0 0 0 3px #1f3a8a}
+.up{position:relative;overflow:hidden}
+.up input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:100px}
+.msgs{display:flex;flex-direction:column;gap:10px;min-height:40vh;margin-bottom:12px}
+.m{padding:12px 14px;border-radius:16px;max-width:85%;white-space:pre-wrap;line-height:1.45}
+.m.u{align-self:flex-end;background:#1f3a8a;color:#fff}.m.a{background:#fff;border:1px solid #dde}
+.m img{max-width:100%;max-height:260px;border-radius:10px;display:block;margin-bottom:6px}
+.box{background:#fff;border:1px solid #dde;border-radius:16px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+textarea{width:100%;min-height:70px;border:1px solid #ccd;border-radius:12px;padding:10px;resize:vertical}
+.pv{display:flex;align-items:center;gap:10px;background:#eef1f8;border-radius:14px;padding:8px;margin-bottom:8px;width:fit-content;max-width:100%}
+.pv img{height:64px;width:64px;object-fit:cover;border-radius:10px}
+.pv .x{border:0;background:#c62828;color:#fff;border-radius:50%;width:30px;height:30px;font-size:15px}
+#cv{width:100%;background:#fff;border:2px solid #1f3a8a;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tb{position:sticky;top:0;z-index:5;background:#f2f4f8;padding:6px 0 8px}
+#v-solve.fs{position:fixed;inset:0;z-index:100;background:#f2f4f8;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(8px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
+.sc{font-size:34px;font-weight:800}.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:#e3e8f5;font-weight:700}
+.tip{white-space:pre-wrap;background:#fff8e1;border:1px solid #f1d98a;border-radius:12px;padding:10px;margin-top:8px}
+details{margin-bottom:8px}summary{cursor:pointer;font-weight:600}
+label{display:block;margin:10px 0 4px;font-weight:600}input.f{width:100%;padding:10px;border:1px solid #ccd;border-radius:10px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c2330;color:#fff;padding:12px 18px;border-radius:14px;z-index:200;max-width:90%}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1>📐 Mathe-Lernumgebung</h1><span>Benutzer:</span><select id="usr"></select></header>
+<nav><button data-v="chat">💬 Aufgabe</button><button data-v="solve">✍️ Lösen</button><button data-v="over">📊 Übersicht</button><button data-v="set">⚙️ Einstellungen</button></nav>
+<main>
+<section id="v-chat"><div class="msgs" id="msgs"></div>
+ <div class="box"><div id="prev"></div>
+ <textarea id="inp" placeholder="Aufgabe eintippen oder Foto/Datei anhängen …"></textarea>
+ <div class="row" style="margin-top:8px">
+  <label class="btn g up">📷 Foto aufnehmen<input type="file" id="cam" accept="image/*" capture="environment"></label>
+  <label class="btn g up">🖼 Galerie<input type="file" id="gal" accept="image/*"></label>
+  <label class="btn g up">📁 Dateien<input type="file" id="fil" accept="image/*,.heic,.heif"></label>
+  <button class="btn" id="snd" style="margin-left:auto">Senden ➤</button></div></div>
+ <div id="go" hidden><button class="btn ok" onclick="V('solve')">✍️ Aufgabe jetzt lösen →</button></div>
+</section>
+<section id="v-solve" hidden>
+ <div class="tb">
+  <div class="row">
+   <button class="btn g tool" id="t-pen">✏️ Stift</button>
+   <button class="btn g tool" id="t-er">🧽 Radierer</button>
+   <button class="btn g tool" id="t-sc">✋ Scrollen</button>
+   <button class="btn g" id="bund">↩︎ Zurück</button>
+   <button class="btn g" id="bclr">🗑 Leeren</button>
+   <button class="btn g" id="bmore">＋ Platz</button>
+   <button class="btn g" id="bfs">⛶ Vollbild</button>
+   <input type="checkbox" id="po" hidden></div>
+  <div class="row" style="margin-top:6px">
+   <button class="btn g" onclick="tip('erkl')">💡 Aufgabe erklären</button>
+   <button class="btn g" onclick="tip('step')">👣 Nächster Schritt</button>
+   <button class="btn g" onclick="tip('hint')">🔎 Hinweis</button>
+   <button class="btn ok" style="margin-left:auto" id="bdone" onclick="done()">✅ Fertig</button></div></div>
+ <div class="box" id="taskbox"><details open><summary>Aufgabe</summary><div id="task" style="white-space:pre-wrap;margin-top:6px">Noch keine Aufgabe – scanne oder tippe zuerst eine im Tab „Aufgabe“.</div></details></div>
+ <canvas id="cv"></canvas><div id="tipbox"></div><div id="res"></div>
+</section>
+<section id="v-over" hidden></section>
+<section id="v-set" hidden></section>
+</main>
+<div id="toast" hidden></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S;try{S=JSON.parse(localStorage.getItem('ml'))}catch(e){}
+S=S||{users:[{id:1,name:'Benutzer 1',tasks:[]}],cur:1,key:'',model:'gemini-3.6-flash',po:false};
+if(!/^gemini/.test(S.model||'')){S.model='gemini-3.6-flash';S.key=''}
+const ck=()=>String(S.key||'').replace(/^\s*Bearer\s+/i,'').replace(/[^\x21-\x7E]/g,'');
+const save=()=>{try{localStorage.setItem('ml',JSON.stringify(S))}catch(e){}};
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2800)}
+const U=()=>S.users.find(u=>u.id==S.cur)||S.users[0];
+let cur=null,chat=[],att=null,strokes=[],tool='pen',dr=null,cx,cv=$('#cv'),H=0;
+const note=p=>p>=92?1:p>=81?2:p>=67?3:p>=50?4:p>=30?5:6;
+function V(n){if(n!='solve')exitFs();['chat','solve','over','set'].forEach(x=>$('#v-'+x).hidden=x!=n);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==n));
+ if(n=='over')over();if(n=='set')sett();if(n=='solve')initCv()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>V(b.dataset.v));
+function users(){$('#usr').innerHTML=S.users.map(u=>`<option value="${u.id}" ${u.id==S.cur?'selected':''}>${esc(u.name)}</option>`).join('')}
+$('#usr').onchange=e=>{S.cur=+e.target.value;save();resetAll();V('chat')};
+function resetAll(){chat=[];cur=null;att=null;strokes=[];showPrev();rChat();$('#go').hidden=true;lockUI(false);$('#task').textContent='Noch keine Aufgabe.';$('#res').innerHTML=$('#tipbox').innerHTML=''}
+async function ai(msgs){const key=ck();if(!key)throw new Error('Bitte zuerst unter ⚙️ Einstellungen deinen Gemini-API-Schlüssel eintragen.');
+ const u=msgs[1].content,parts=[{text:typeof u=='string'?u:u[0].text}];
+ if(Array.isArray(u)&&u[1])parts.push({inline_data:{mime_type:'image/jpeg',data:u[1].image_url.url.split(',')[1]}});
+ const body=JSON.stringify({systemInstruction:{parts:[{text:msgs[0].content}]},contents:[{role:'user',parts}],generationConfig:{temperature:.3}});
+ let last='Unbekannter Fehler';
+ for(const m of [S.model,'gemini-3.6-flash','gemini-3.5-flash','gemini-3.1-flash-lite'].filter((x,i,l)=>x&&l.indexOf(x)==i)){
+  let r;try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body})}
+  catch(e){throw new Error('Keine Verbindung zu Google ('+e.message+'). Öffne die Seite in Safari und prüfe das Internet.')}
+  const j=await r.json().catch(()=>({}));
+  if(r.ok){const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');if(!t)throw new Error('Leere Antwort der KI'+(j.promptFeedback?.blockReason?' ('+j.promptFeedback.blockReason+')':''));if(m!=S.model){S.model=m;save()}return t}
+  last=(j.error?.message||'Fehler '+r.status);if(r.status!=404)break}
+ throw new Error(last)}
+const part=(t,img)=>img?[{type:'text',text:t},{type:'image_url',image_url:{url:img}}]:t;
+const SYS='Du bist ein geduldiger Mathe-Tutor für Schüler. Antworte immer auf Deutsch, kurz und klar, ohne LaTeX (schreibe Formeln als normalen Text/Unicode, z.B. x², √, ½).';
+/* Bilder */
+function toData(f,max=1400){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=()=>rej(new Error('Datei konnte nicht gelesen werden'));
+ fr.onload=()=>{const raw=fr.result,i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};i.onerror=()=>res(raw);i.src=raw};fr.readAsDataURL(f)})}
+function showPrev(){$('#prev').innerHTML=att?`<div class="pv"><img src="${att}"><b>✅ Bild geladen</b><button class="x" onclick="rmAtt()">✕</button></div>`:''}
+function rmAtt(){att=null;showPrev()}
+['cam','gal','fil'].forEach(id=>$('#'+id).addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+ $('#prev').innerHTML='<div class="pv">⏳ Bild wird geladen …</div>';
+ try{att=await toData(f);showPrev()}catch(x){att=null;showPrev();toast('⚠️ '+x.message)}e.target.value=''}));
+function rChat(){$('#msgs').innerHTML=chat.length?chat.map(m=>`<div class="m ${m.r}">${m.img?`<img src="${m.img}">`:''}${esc(m.t)}</div>`).join(''):'<div class="m a">Hallo! Scanne oder tippe deine Mathe-Aufgabe und drücke „Senden“. Danach löst du sie handschriftlich im Tab „Lösen“.</div>';
+ const l=$('#msgs').lastElementChild;if(chat.length&&l)l.scrollIntoView({block:'nearest'})}
+$('#snd').onclick=async()=>{const t=$('#inp').value.trim();if(!t&&!att)return toast('Bitte Aufgabe eintippen oder Bild anhängen.');const img=att;chat.push({r:'u',t:t||'(Foto der Aufgabe)',img});$('#inp').value='';att=null;showPrev();chat.push({r:'a',t:'… lese Aufgabe …'});rChat();
+ try{const a=await ai([{role:'system',content:SYS},{role:'user',content:part('Hier ist meine Mathe-Aufgabe. Gib zuerst die vollständige Aufgabenstellung sauber abgetippt wieder (alle Teilaufgaben). Dann in 1–2 Sätzen: Um welches Thema geht es? Löse NICHT.\n\n'+t,img)}]);
+ chat[chat.length-1].t=a;cur={id:Date.now(),text:a,tips:0,attempts:0,date:new Date().toISOString()};lockUI(false);$('#task').textContent=a;strokes=[];$('#go').hidden=false;$('#res').innerHTML=$('#tipbox').innerHTML=''}
+ catch(e){chat[chat.length-1].t='⚠️ '+e.message}rChat()};
+/* Schreibfläche mit Kästchen */
+let dp=1;function initCv(){const fs=$('#v-solve').classList.contains('fs'),w=cv.clientWidth||cv.parentElement.clientWidth;if(!H)H=fs?1100:900;const d=dp=Math.min(devicePixelRatio||1,2,Math.sqrt(3e6/(w*H)));
+ cv.style.height=H+'px';cv.width=Math.round(w*d);cv.height=Math.round(H*d);cx=cv.getContext('2d');redraw()}
+function seg(s,i){cx.strokeStyle=s.c;cx.lineWidth=s.w;cx.lineCap=cx.lineJoin='round';cx.beginPath();const a=s.p[Math.max(0,i-1)],b=s.p[i];cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}
+function redraw(g=true){const d=dp,w=cv.width/d,h=cv.height/d;cx.setTransform(d,0,0,d,0,0);cx.fillStyle='#fff';cx.fillRect(0,0,w,h);
+ if(g){cx.strokeStyle='#c9d4ee';cx.lineWidth=1;cx.beginPath();for(let x=0;x<=w;x+=28){cx.moveTo(x,0);cx.lineTo(x,h)}for(let y=0;y<=h;y+=28){cx.moveTo(0,y);cx.lineTo(w,y)}cx.stroke()}
+ strokes.forEach(drawS)}
+function drawS(s){cx.strokeStyle=s.c;cx.lineWidth=s.w;cx.lineCap=cx.lineJoin='round';cx.beginPath();const p=s.p;cx.moveTo(p[0][0],p[0][1]);if(p.length==1)cx.lineTo(p[0][0]+.01,p[0][1]);for(let i=1;i<p.length;i++)cx.quadraticCurveTo(p[i-1][0],p[i-1][1],(p[i-1][0]+p[i][0])/2,(p[i-1][1]+p[i][1])/2);cx.lineTo(p[p.length-1][0],p[p.length-1][1]);cx.stroke()}
+let rc=null;const pt=e=>{const r=rc||(rc=cv.getBoundingClientRect());return[e.clientX-r.left,e.clientY-r.top]};
+function erase(p){const n=strokes.length;strokes=strokes.filter(s=>!s.p.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<20));if(strokes.length!=n)redraw()}
+let raf=0,hint=0;
+function flush(){raf=0;if(!dr||dr.er||!dr.q.length)return;cx.strokeStyle=dr.c;cx.lineWidth=dr.w;cx.lineCap=cx.lineJoin='round';cx.beginPath();const a=dr.m||dr.p[dr.p.length-1];cx.moveTo(a[0],a[1]);for(const p of dr.q){const q=dr.p[dr.p.length-1],m=[(q[0]+p[0])/2,(q[1]+p[1])/2];dr.p.push(p);cx.quadraticCurveTo(q[0],q[1],m[0],m[1]);dr.m=m}dr.q=[];cx.stroke()}
+function startStroke(e){if(dr&&!dr.er&&dr.p.length)strokes.push(dr);rc=cv.getBoundingClientRect();try{cv.setPointerCapture(e.pointerId)}catch(x){}
+ const p=pt(e);if(tool=='er'){dr={er:1,id:e.pointerId};erase(p)}else{dr={c:'#14213d',w:2.6,p:[p],q:[],id:e.pointerId};cx.fillStyle=dr.c;cx.beginPath();cx.arc(p[0],p[1],1.3,0,6.3);cx.fill()}}
+function endStroke(){if(!dr)return;if(!dr.er){flush();strokes.push(dr)}dr=null}
+cv.onpointerdown=e=>{if(tool=='sc')return;if(e.pointerType!='pen'){if(!hint){hint=1;toast('Schreiben geht nur mit dem Apple Pencil. Zum Scrollen ✋ wählen.');setTimeout(()=>hint=0,4000)}return}
+ if(locked)return toast('Bereits abgegeben.');e.preventDefault();startStroke(e)};
+cv.onpointermove=e=>{if(e.pointerType!='pen')return;const down=(e.buttons&1)||e.pressure>0;
+ if(!dr&&down&&tool!='sc'&&!locked){e.preventDefault();startStroke(e);return}
+ if(!dr||e.pointerId!==dr.id)return;if(!down){endStroke();return}e.preventDefault();
+ const ev=e.getCoalescedEvents?e.getCoalescedEvents():[],L=ev.length?ev:[e];
+ if(dr.er){L.forEach(x=>erase(pt(x)));return}for(const x of L)dr.q.push(pt(x));if(!raf)raf=requestAnimationFrame(flush)};
+cv.onpointerup=cv.onpointercancel=e=>{if(dr&&e.pointerId===dr.id)endStroke()};
+function setTool(t){tool=t;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('sel',b.id=='t-'+t));cv.style.touchAction=t=='sc'?'pan-y pinch-zoom':'none'}
+$('#t-pen').onclick=()=>setTool('pen');$('#t-er').onclick=()=>setTool('er');$('#t-sc').onclick=()=>setTool('sc');setTool('pen');
+$('#bund').onclick=()=>{strokes.pop();redraw()};
+$('#bclr').onclick=function(){if(!this.a){this.a=1;this.textContent='Wirklich leeren?';setTimeout(()=>{this.a=0;this.textContent='🗑 Leeren'},3000)}else{this.a=0;this.textContent='🗑 Leeren';strokes=[];redraw()}};
+$('#bmore').onclick=()=>{H+=500;initCv();toast('Mehr Platz nach unten – mit ✋ Scrollen runterwischen')};
+function exitFs(){const s=$('#v-solve');if(s.classList.contains('fs')){s.classList.remove('fs');$('#bfs').textContent='⛶ Vollbild';$('#taskbox details').open=true}}
+$('#bfs').onclick=()=>{const s=$('#v-solve'),f=!s.classList.contains('fs');if(!f)exitFs();else{s.classList.add('fs');$('#bfs').textContent='⬜ Vollbild beenden';$('#taskbox details').open=false}H=0;setTimeout(initCv,50)};
+$('#po').onchange=e=>{S.po=e.target.checked;save()};
+function png(){redraw(false);const d=dp;let my=0;strokes.forEach(s=>s.p.forEach(q=>{if(q[1]>my)my=q[1]}));
+ const sh=Math.min(cv.height,Math.round((my+40)*d)),k=Math.min(1,1400/Math.max(cv.width,sh)),c=document.createElement('canvas');c.width=cv.width*k;c.height=sh*k;c.getContext('2d').drawImage(cv,0,0,cv.width,sh,0,0,c.width,c.height);redraw();return c.toDataURL('image/jpeg',.85)}
+async function tip(k){if(!cur)return toast('Zuerst eine Aufgabe im Tab „Aufgabe“ senden.');cur.tips++;
+ const q={erkl:'Erkläre mir die Aufgabe in einfachen Worten: Was ist gegeben, was ist gesucht, welches Verfahren passt? Löse noch nicht.',
+ step:'Schau dir meine bisherige handschriftliche Lösung an (Bild, kann leer sein). Gib NUR den nächsten sinnvollen Schritt als Tipp. Wenn ich einen Fehler gemacht habe, weise freundlich darauf hin. Verrate nicht die ganze Lösung.',
+ hint:'Gib mir einen kleinen Denkanstoß zum Lösungsweg, ohne die Lösung zu verraten.'}[k];
+ const b=$('#tipbox');b.innerHTML='<div class="tip">… denke nach …</div>';
+ try{const a=await ai([{role:'system',content:SYS},{role:'user',content:part('Aufgabe:\n'+cur.text+'\n\n'+q,k=='step'&&strokes.length?png():null)}]);b.innerHTML=`<div class="tip">${esc(a)}</div>`;b.scrollIntoView({block:'nearest'})}catch(e){b.innerHTML=`<div class="tip">⚠️ ${esc(e.message)}</div>`}}
+function nextTask(){cur=null;chat=[];rChat();$('#go').hidden=true;strokes=[];$('#res').innerHTML=$('#tipbox').innerHTML='';$('#task').textContent='Noch keine Aufgabe.';lockUI(false);V('chat')}
+let busy=0,locked=false,lastExp='';
+function lockUI(v){locked=v;const b=$('#bdone');b.disabled=v;b.textContent=v?'✅ Abgegeben':'✅ Fertig'}
+function retry(){strokes=[];redraw();lockUI(false);$('#res').innerHTML='';$('#tipbox').innerHTML='<div class="tip"><b>Erklärung:</b>\n'+esc(lastExp)+'</div>';toast('Löse die Aufgabe jetzt noch einmal mit der Erklärung.');window.scrollTo(0,0)}
+async function done(){if(busy||locked)return;if(!cur)return toast('Zuerst eine Aufgabe im Tab „Aufgabe“ senden.');if(!strokes.length)return toast('Schreibe zuerst deine Lösung ins Feld.');
+ busy=1;lockUI(true);const t=cur;t.attempts=(t.attempts||0)+1;
+ $('#res').innerHTML='<div class="box">… Bewertung läuft, das kann bis zu einer Minute dauern …</div>';
+ try{const a=await ai([{role:'system',content:SYS+' Du bewertest fair und streng wie eine Lehrkraft.'},{role:'user',content:part('Aufgabe:\n'+t.text+'\n\nDas Bild zeigt meine handschriftliche Lösung. Prüfe, ob Rechenweg UND Endergebnis richtig sind. Antworte AUSSCHLIESSLICH in genau diesem Format, jede Angabe beginnt in einer neuen Zeile:\nRICHTIG: JA oder NEIN\nPUNKTE: (Zahl 0-100, Qualität von Rechenweg und Darstellung)\nGUT: was war gut\nFEHLER: was war falsch oder fehlt\nLOESUNG: bei NEIN eine verständliche Erklärung Schritt für Schritt, bei JA eine kurze Musterlösung\nTIPP: Hinweis zum Üben',png())}]);
+ const g=k=>{const m=a.match(new RegExp(k+'\\s*:\\s*([\\s\\S]*?)(?=\\n\\s*(?:RICHTIG|PUNKTE|GUT|FEHLER|LOESUNG|TIPP)\\s*:|$)','i'));return m?m[1].trim():''};
+ const rm=a.match(/RICHTIG\s*:\s*(JA|NEIN)/i);if(!rm)throw new Error('Antwort der KI nicht lesbar: '+a.slice(0,300));
+ const ok=rm[1].toUpperCase()=='JA',pn=a.match(/PUNKTE\s*:\s*(\d+)/i),j={ok,punkte:pn?+pn[1]:100,richtig:g('GUT'),fehler:g('FEHLER'),loesung:g('LOESUNG'),tipp:g('TIPP')};
+ t.fb=j;if(!U().tasks.includes(t))U().tasks.unshift(t);
+ if(ok){t.status='gelöst';t.score=Math.max(50,Math.min(100,j.punkte)-15*(t.attempts-1));save();
+  $('#res').innerHTML=`<div class="box"><div class="sc">✅ Richtig! ${t.score}% · Note ${note(t.score)}</div><p><b>👍 Gut:</b> ${esc(j.richtig)}</p><p><b>✅ Musterlösung:</b> ${esc(j.loesung)}</p><p><b>💡 Tipp:</b> ${esc(j.tipp)}</p><button class="btn" onclick="nextTask()">Nächste Aufgabe</button></div>`;cur=null}
+ else{t.status='offen';save();lastExp=j.loesung;
+  $('#res').innerHTML=`<div class="box"><div class="sc">❌ Noch nicht richtig</div><p>Dafür gibt es noch keine Note. Lies die Erklärung und löse die Aufgabe noch einmal.</p><p><b>❗ Fehler:</b> ${esc(j.fehler)}</p><p><b>📖 Erklärung:</b> ${esc(j.loesung)}</p><p><b>💡 Tipp:</b> ${esc(j.tipp)}</p><button class="btn ok" onclick="retry()">🔁 Mit Erklärung neu lösen</button></div>`}
+ $('#res').scrollIntoView({block:'nearest'})}
+ catch(e){t.attempts--;lockUI(false);$('#res').innerHTML=`<div class="box">⚠️ ${esc(e.message)}</div>`}finally{busy=0}}
+function over(){const t=U().tasks,sc=t.filter(x=>x.score!=null),op=t.length-sc.length,avg=sc.length?Math.round(sc.reduce((a,x)=>a+x.score,0)/sc.length):0;
+ $('#v-over').innerHTML=`<div class="box"><h3 style="margin-top:0">Gesamtübersicht – ${esc(U().name)}</h3>${sc.length?`<div class="sc">Note ${note(avg)} <span class="pill">Ø ${avg}%</span></div>`:'Noch keine Note. Sie entsteht, sobald eine Aufgabe richtig gelöst ist.'}<div>${sc.length} gelöst, ${op} offen · Tipps genutzt: ${t.reduce((a,x)=>a+(x.tips||0),0)}</div></div>`+
+ t.map(x=>`<details class="box"><summary>${new Date(x.date).toLocaleDateString('de-DE')} · ${x.score!=null?`<span class="pill">${x.score}% · Note ${note(x.score)}</span>`:'<span class="pill">offen, noch keine Note</span>'} · ${esc(x.text.slice(0,60))}…</summary><p style="white-space:pre-wrap">${esc(x.text)}</p>${x.fb?`<p><b>👍</b> ${esc(x.fb.richtig)}</p><p><b>❗</b> ${esc(x.fb.fehler)}</p><p><b>✅</b> ${esc(x.fb.loesung)}</p><p><b>💡</b> ${esc(x.fb.tipp)}</p>`:''}<small>Versuche: ${x.attempts||1} · Tipps genutzt: ${x.tips||0}</small></details>`).join('')}
+/* Einstellungen & Benutzer */
+function sett(){$('#v-set').innerHTML=`<div class="box"><h3 style="margin-top:0">Benutzer</h3>${S.users.map(u=>`<div class="row" style="margin-bottom:8px"><input class="f" id="un${u.id}" value="${esc(u.name)}" style="flex:1;min-width:150px"><button class="btn g" onclick="ren(${u.id})">💾 Umbenennen</button><button class="btn r" id="dl${u.id}" onclick="del(${u.id})">🗑 Löschen</button></div>`).join('')}
+ <div class="row"><input class="f" id="nn" placeholder="Neuer Benutzer" style="flex:1;min-width:150px"><button class="btn" onclick="add()">+ Anlegen</button></div></div>
+ <div class="box"><h3 style="margin-top:0">KI (Google Gemini)</h3><label>API-Schlüssel</label><input class="f" id="ky" type="password" value="${esc(S.key)}"><label>Modell</label><input class="f" id="md" value="${esc(S.model)}"><br><br><button class="btn" onclick="S.key=$('#ky').value;S.key=ck();S.model=$('#md').value.trim();save();toast('Gespeichert ✓')">Speichern</button> <button class="btn g" onclick="testConn()">🔌 Verbindung testen</button><div id="tres" class="tip" hidden></div></div>`;$('#po').checked=!!S.po}
+
+async function testConn(){const o=$('#tres');o.hidden=false;o.textContent='… teste …';S.key=$('#ky').value;S.key=ck();S.model=$('#md').value.trim();save();
+ try{const t=await ai([{role:'system',content:'Antworte kurz.'},{role:'user',content:'Antworte nur mit dem Wort: OK'}]);o.textContent='✅ Verbindung klappt (Modell '+S.model+'): '+t.slice(0,40)}catch(e){o.textContent='❌ '+e.message}}
+function add(){const n=$('#nn').value.trim();if(!n)return toast('Bitte einen Namen eingeben.');const id=Date.now();S.users.push({id,name:n,tasks:[]});S.cur=id;save();users();resetAll();sett();toast('Benutzer angelegt ✓')}
+function ren(id){const n=$('#un'+id).value.trim();if(!n)return toast('Name darf nicht leer sein.');S.users.find(x=>x.id==id).name=n;save();users();sett();toast('Umbenannt ✓')}
+function del(id){const b=$('#dl'+id);if(S.users.length<2)return toast('Mindestens ein Benutzer muss bleiben.');
+ if(!b.a){b.a=1;b.textContent='Wirklich löschen?';setTimeout(()=>{if(b.isConnected){b.a=0;b.textContent='🗑 Löschen'}},3500);return}
+ S.users=S.users.filter(u=>u.id!=id);if(S.cur==id){S.cur=S.users[0].id;resetAll()}save();users();sett();toast('Benutzer gelöscht')}
+users();rChat();$('#po').checked=!!S.po;save();V('chat');
+let lw=0;addEventListener('resize',()=>{if(!$('#v-solve').hidden&&Math.abs(cv.clientWidth-lw)>3){lw=cv.clientWidth;initCv()}});
+</script></body></html>
