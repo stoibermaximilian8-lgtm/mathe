@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mathe-Lernumgebung (Gemini)</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:17px -apple-system,system-ui,sans-serif;background:#f2f4f8;color:#1c2330;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#1f3a8a;color:#fff;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;flex:1}
+select,input,textarea,button{font:inherit}
+select{padding:8px;border-radius:10px;border:0}
+nav{display:flex;gap:6px;padding:8px 14px;background:#fff;border-bottom:1px solid #dde}
+nav button{flex:1;padding:11px;border:0;border-radius:10px;background:#eef1f8;font-weight:600}
+nav button.on{background:#1f3a8a;color:#fff}
+main{max-width:980px;margin:0 auto;padding:14px}
+.btn{padding:11px 16px;border:0;border-radius:12px;background:#1f3a8a;color:#fff;font-weight:600;display:inline-block;text-align:center}
+.btn.g{background:#e3e8f5;color:#1f3a8a}.btn.r{background:#c62828}.btn.ok{background:#2e7d32}
+.btn:disabled{opacity:.45}.btn.sel{background:#f59e0b;color:#111;box-shadow:0 0 0 3px #1f3a8a}
+.up{position:relative;overflow:hidden}
+.up input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:100px}
+.msgs{display:flex;flex-direction:column;gap:10px;min-height:40vh;margin-bottom:12px}
+.m{padding:12px 14px;border-radius:16px;max-width:85%;white-space:pre-wrap;line-height:1.45}
+.m.u{align-self:flex-end;background:#1f3a8a;color:#fff}.m.a{background:#fff;border:1px solid #dde}
+.m img{max-width:100%;max-height:260px;border-radius:10px;display:block;margin-bottom:6px}
+.box{background:#fff;border:1px solid #dde;border-radius:16px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+textarea{width:100%;min-height:70px;border:1px solid #ccd;border-radius:12px;padding:10px;resize:vertical}
+.pv{display:flex;align-items:center;gap:10px;background:#eef1f8;border-radius:14px;padding:8px;margin-bottom:8px;width:fit-content;max-width:100%}
+.pv img{height:64px;width:64px;object-fit:cover;border-radius:10px}
+.pv .x{border:0;background:#c62828;color:#fff;border-radius:50%;width:30px;height:30px;font-size:15px}
+
+.tb{position:sticky;top:0;z-index:5;background:#f2f4f8;padding:6px 0 8px}
+#v-solve.fs{position:fixed;inset:0;z-index:100;background:#f2f4f8;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(8px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
+.sc{font-size:34px;font-weight:800}.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:#e3e8f5;font-weight:700}
+.tip{white-space:pre-wrap;background:#fff8e1;border:1px solid #f1d98a;border-radius:12px;padding:10px;margin-top:8px}
+details{margin-bottom:8px}summary{cursor:pointer;font-weight:600}
+label{display:block;margin:10px 0 4px;font-weight:600}input.f{width:100%;padding:10px;border:1px solid #ccd;border-radius:10px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c2330;color:#fff;padding:12px 18px;border-radius:14px;z-index:200;max-width:90%}
+#cvw{position:relative;overflow:auto;height:70vh;border:2px solid #1f3a8a;border-radius:14px;background:#fff;-webkit-overflow-scrolling:touch}#v-solve.fs #cvw{height:calc(100vh - 230px)}#lc{position:absolute;left:0;top:0;pointer-events:none}#ruler{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;background:rgba(255,224,130,.6);border:1px solid #8a6d00;border-radius:4px;z-index:3}#ruler::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(90deg,#4a3b00 0 1px,transparent 1px 37.8px)}[hidden]{display:none!important}
+#cw{height:66vh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:2px solid #1f3a8a;border-radius:12px;background:#fff;margin-top:6px}
+#v-solve.fs #cw{height:calc(100vh - 190px)}
+#cin{position:relative}#cv,#lz{position:absolute;left:0;top:0;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#lz{pointer-events:none}
+select.f{width:100%;padding:10px;border:1px solid #ccd;border-radius:10px}
+.tab{display:flex;gap:8px;flex-wrap:wrap}.th{display:block;margin:4px 0;font-weight:400}
+</style></head><body>
+<header><h1>📐 Mathe-Lernumgebung</h1><span>Benutzer:</span><select id="usr"></select></header>
+<nav><button data-v="chat">💬 Aufgabe</button><button data-v="solve">✍️ Lösen</button><button data-v="over">📊 Übersicht</button><button data-v="pru">📅 Prüfung</button><button data-v="set">⚙️ Einstellungen</button></nav>
+<main>
+<section id="v-chat"><div class="msgs" id="msgs"></div>
+ <div class="box"><div id="prev"></div>
+ <textarea id="inp" placeholder="Aufgabe eintippen oder Foto/Datei anhängen …"></textarea>
+ <div class="row" style="margin-top:8px">
+  <label class="btn g up">📷 Foto aufnehmen<input type="file" id="cam" accept="image/*" capture="environment"></label>
+  <label class="btn g up">🖼 Galerie<input type="file" id="gal" accept="image/*"></label>
+  <label class="btn g up">📁 Dateien<input type="file" id="fil" accept="application/pdf,.pdf"></label>
+  <button class="btn" id="snd" style="margin-left:auto">Senden ➤</button></div></div>
+ <div id="go" hidden><button class="btn ok" onclick="V('solve')">✍️ Aufgabe jetzt lösen →</button></div>
+</section>
+<section id="v-solve" hidden>
+ <div class="tb">
+  <div class="row">
+   <button class="btn g tool" data-t="pen">✏️ Stift</button><button class="btn g tool" data-t="er">🧽 Radierer</button>
+   <button class="btn g tool" data-t="ruler">📏 Lineal</button><button class="btn g tool" data-t="geo">📐 Geodreieck</button><button class="btn g tool" data-t="laser">🔴 Laser</button>
+   <button class="btn g" id="bund">↩︎</button><button class="btn g" id="bclr">🗑 Leeren</button>
+   <button class="btn g" id="bmh">＋ ↓</button><button class="btn g" id="bmw">＋ →</button><button class="btn g" id="bfs">⛶ Vollbild</button></div>
+  <div class="row" style="margin-top:6px">
+   <input type="color" id="pc" style="width:44px;height:38px;border:0;padding:0"><input type="range" id="pw" min="1" max="9" step=".2" style="width:110px">
+   <button class="btn g" onclick="tip('erkl')">💡 Aufgabe erklären</button><button class="btn g" onclick="tip('step')">👣 Nächster Schritt</button><button class="btn g" onclick="tip('hint')">🔎 Hinweis</button>
+   <button class="btn g" onclick="mmz()">🆘 Lösung (Mathemagazin)</button>
+   <button class="btn ok" id="bdone" style="margin-left:auto" onclick="done()">✅ Fertig</button></div></div>
+ <div class="box" id="taskbox"><details open><summary>Aufgabe & Regeln</summary><div id="task" style="white-space:pre-wrap;margin:6px 0"></div><div id="rules"></div></details></div>
+ <div id="cw"><div id="cin"><canvas id="cv"></canvas><canvas id="lz"></canvas></div></div>
+ <div id="tipbox"></div><div id="res"></div>
+</section>
+<section id="v-over" hidden></section>
+<section id="v-pru" hidden></section>
+<section id="v-set" hidden></section>
+</main>
+<div id="toast" hidden></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S;try{S=JSON.parse(localStorage.getItem('ml'))}catch(e){}
+S=S||{users:[{id:1,name:'Benutzer 1',tasks:[]}],cur:1,key:'',model:'gemini-3.6-flash'};
+if(!/^gemini/.test(S.model||'')){S.model='gemini-3.6-flash';S.key=''}
+S.set=Object.assign({pen:2.6,col:'#14213d',grid:true,gs:28,streng:'normal',stil:'normal',abzug:15},S.set);
+S.users.forEach(u=>{u.klasse=u.klasse||8;u.pru=u.pru||[];u.themen=u.themen||{}});
+S.rc=S.rc||{};S.prov=S.prov||'openrouter';S.omodel=S.omodel||'openrouter/free';S.okey=S.okey||'';
+const ckx=v=>String(v||'').replace(/^\s*Bearer\s+/i,'').replace(/[^\x21-\x7E]/g,'');
+const ck=()=>String(S.key||'').replace(/^\s*Bearer\s+/i,'').replace(/[^\x21-\x7E]/g,'');
+const save=()=>{try{localStorage.setItem('ml',JSON.stringify(S))}catch(e){toast('Speicher voll. Bitte Backup exportieren.')}};
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3000)}
+const U=()=>S.users.find(u=>u.id==S.cur)||S.users[0];
+const note=p=>p>=92?1:p>=81?2:p>=67?3:p>=50?4:p>=30?5:6;
+let pfP=null,cur=null,chat=[],att=null,strokes=[],tool='pen',dr=null,cx,lx,W=0,H=0,dp=1,rc=null,raf=0,tid=null,lastPen=0,locked=false,busy=0,lastExp='',laser=[],pmedia=[],ot='a',lzOn=0;
+const cv=$('#cv'),lz=$('#lz'),cw=$('#cw');
+const SYS=()=>'Du bist ein geduldiger Mathe-Tutor für Schüler am Gymnasium in Bayern, Jahrgangsstufe '+U().klasse+', Schulbuch Lambacher Schweizer Bayern (LehrplanPLUS). Antworte immer auf Deutsch, ohne LaTeX (Formeln als Text/Unicode, z.B. x², √, ½). '+({kurz:'Sei sehr kurz.',ausführlich:'Erkläre ausführlich mit Zwischenschritten.'}[S.set.stil]||'Antworte klar und nicht zu lang.');
+async function ai(sys,text,imgs=[],lvl='low'){return S.prov=='gemini'?aiGem(sys,text,imgs,lvl):aiOR(sys,text,imgs)}
+async function aiOR(sys,text,imgs=[]){const key=ckx(S.okey);if(!key)throw new Error('Bitte zuerst unter ⚙️ Einstellungen deinen OpenRouter-Schlüssel eintragen.');
+ const c=[{type:'text',text}];imgs.filter(Boolean).forEach(u=>c.push(/^data:image/.test(u)?{type:'image_url',image_url:{url:u}}:{type:'file',file:{filename:'datei.pdf',file_data:u}}));
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60000);let r,j;
+ try{r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:S.omodel||'openrouter/free',messages:[{role:'system',content:sys},{role:'user',content:c}]}),signal:ac.signal});j=await r.json().catch(()=>({}))}
+ catch(e){throw new Error(e.name=='AbortError'?'Zeitüberschreitung (60 s).':'Keine Verbindung zu OpenRouter ('+e.message+').')}finally{clearTimeout(to)}
+ if(!r.ok)throw new Error(j.error?.message||'Fehler '+r.status);const t=j.choices?.[0]?.message?.content;if(!t)throw new Error('Leere Antwort der KI.');return t}
+async function aiGem(sys,text,imgs=[],lvl='low'){const key=ck();if(!key)throw new Error('Bitte zuerst unter ⚙️ Einstellungen deinen Gemini-API-Schlüssel eintragen.');
+ const parts=[{text}];imgs.filter(Boolean).forEach(u=>parts.push({inline_data:{mime_type:u.match(/^data:(.*?);/)[1],data:u.split(',')[1]}}));
+ const mk=th=>JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts}],generationConfig:Object.assign({temperature:.3},th?{thinkingConfig:{thinkingLevel:lvl}}:{})});let last='Unbekannter Fehler';
+ for(const m of [S.model,'gemini-3.5-flash','gemini-3.1-flash-lite'].filter((x,i,l)=>x&&l.indexOf(x)==i)){
+  for(const th of [1,0]){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),45000);let r,j;
+   try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:mk(th),signal:ac.signal});j=await r.json().catch(()=>({}))}
+   catch(e){clearTimeout(to);last=e.name=='AbortError'?'Zeitüberschreitung: '+m+' hat 45 Sekunden nicht geantwortet.':'Keine Verbindung zu Google ('+e.message+').';break}
+   clearTimeout(to);
+   if(r.ok){const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');if(t)return t;last='Leere Antwort der KI'+(j.promptFeedback?.blockReason?' ('+j.promptFeedback.blockReason+')':'');break}
+   last=j.error?.message||'Fehler '+r.status;if(r.status==400&&th&&/think/i.test(last))continue;if([404,429,500,503].includes(r.status))break;throw new Error(last)}}
+ throw new Error(last)}
+const VS=['chat','solve','over','pru','set'];
+function V(n){if(n!='solve')exitFs();VS.forEach(x=>$('#v-'+x).hidden=x!=n);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==n));
+ if(n=='over')over();if(n=='set')sett();if(n=='pru')pru();if(n=='solve'){showTask();initCv()}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>V(b.dataset.v));
+function users(){$('#usr').innerHTML=S.users.map(u=>`<option value="${u.id}" ${u.id==S.cur?'selected':''}>${esc(u.name)} (Kl. ${u.klasse})</option>`).join('')}
+$('#usr').onchange=e=>{S.cur=+e.target.value;save();resetAll();V('chat')};
+function resetAll(){chat=[];cur=null;att=null;strokes=[];showPrev();rChat();$('#go').hidden=true;lockUI(false);$('#res').innerHTML=$('#tipbox').innerHTML=''}
+/* Dateien */
+function fileData(f,max=1400){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=()=>rej(new Error('Datei konnte nicht gelesen werden'));
+ fr.onload=()=>{let raw=fr.result;if(f.type.startsWith('image/')){const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};i.onerror=()=>res(raw);i.src=raw}
+ else{if(/\.pdf$/i.test(f.name))raw=raw.replace(/^data:[^;]*;/,'data:application/pdf;');res(raw)}};fr.readAsDataURL(f)})}
+const isImg=u=>u&&u.startsWith('data:image');
+function showPrev(){$('#prev').innerHTML=att?`<div class="pv">${isImg(att)?`<img src="${att}">`:'<span style="font-size:34px">📄</span>'}<b>✅ Datei geladen</b><button class="x" onclick="att=null;showPrev()">✕</button></div>`:''}
+['cam','gal','fil'].forEach(id=>$('#'+id).addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$('#prev').innerHTML='<div class="pv">⏳ Wird geladen …</div>';
+ try{att=await fileData(f);showPrev()}catch(x){att=null;showPrev();toast('⚠️ '+x.message)}e.target.value=''}));
+function rChat(){$('#msgs').innerHTML=chat.length?chat.map(m=>`<div class="m ${m.r}">${m.img?`<img src="${m.img}">`:''}${esc(m.t)}</div>`).join(''):'<div class="m a">Hallo! Scanne oder tippe deine Mathe-Aufgabe und drücke „Senden“. Danach löst du sie handschriftlich im Tab „Lösen“.</div>';
+ const l=$('#msgs').lastElementChild;if(chat.length&&l)l.scrollIntoView({block:'nearest'})}
+$('#snd').onclick=async()=>{const t=$('#inp').value.trim();if(!t&&!att)return toast('Bitte Aufgabe eintippen oder Datei anhängen.');const a0=att;chat.push({r:'u',t:t||'(Datei)',img:isImg(a0)?a0:null});$('#inp').value='';att=null;showPrev();chat.push({r:'a',t:'… lese Aufgabe …'});rChat();
+ try{const a=await ai(SYS(),'Hier ist meine Mathe-Aufgabe. Schreibe zuerst die vollständige Aufgabenstellung sauber ab (alle Teilaufgaben) und löse NICHT. Danach genau diese drei Zeilen:\nTHEMA: kurzes Thema\nBUCH: Seite und Aufgabennummer im Lambacher Schweizer, nur falls erkennbar, sonst leer\nREGELN: alle nötigen Regeln, Sätze und Formeln (nur Namen), getrennt durch Semikolon\n\n'+t,a0?[a0]:[]);
+ const m=k=>{const r=a.match(new RegExp('^\\s*'+k+'\\s*:\\s*(.*)$','im'));return r?r[1].trim():''},text=a.split(/\n\s*THEMA\s*:/i)[0].trim();
+ cur={id:Date.now(),text,thema:m('THEMA'),buch:m('BUCH'),regeln:m('REGELN').split(';').map(x=>x.trim()).filter(Boolean),tips:0,attempts:0,date:new Date().toISOString(),log:[],rexp:{}};pfP=prefetch(cur);
+ chat[chat.length-1].t=text+(cur.thema?'\n\n📌 Thema: '+cur.thema:'');lockUI(false);strokes=[];$('#go').hidden=false;$('#res').innerHTML=$('#tipbox').innerHTML=''}
+ catch(e){chat[chat.length-1].t='⚠️ '+e.message}rChat()};
+function showTask(){const t=cur;if(!t){$('#task').textContent='Noch keine Aufgabe. Sende zuerst eine im Tab „Aufgabe“.';$('#rules').innerHTML='';return}
+ $('#task').textContent=t.text;$('#rules').innerHTML=(t.regeln.length?'<b>📚 Regeln & Gesetze</b> (antippen für Erklärung)<div class="row" style="margin-top:6px">'+t.regeln.map((r,i)=>`<button class="btn g" onclick="rule(${i})">${esc(r)}</button>`).join('')+'</div>':'')+'<div id="rbox"></div>'}
+const rk=r=>r.toLowerCase().trim();
+async function prefetch(t){const miss=t.regeln.filter(r=>!S.rc[rk(r)]);if(!miss.length)return;
+ try{const a=await ai(SYS(),'Erkläre jede der folgenden Regeln, Sätze oder Formeln allgemein und NICHT auf eine bestimmte Aufgabe bezogen. Pro Regel: 2 bis 3 kurze Sätze, die Formel, und ein kleines Beispiel mit Rechnung. Format: Für jede Regel eine Zeile „### Name“, darunter der Text. Regeln:\n'+miss.join('\n'),[],'minimal');
+  a.split(/^###\s*/m).slice(1).forEach((p,i)=>{const nl=p.indexOf('\n'),nm=(nl<0?p:p.slice(0,nl)).trim().toLowerCase(),tx=(nl<0?'':p.slice(nl+1)).trim(),m=miss.find(r=>nm.includes(r.toLowerCase())||r.toLowerCase().includes(nm))||miss[i];if(m&&tx)S.rc[rk(m)]=tx});save()}catch(e){}}
+async function rule(i){const t=cur,r=t.regeln[i],b=$('#rbox'),show=x=>b.innerHTML=`<div class="tip"><b>${esc(r)}</b>\n${esc(x)}</div>`;
+ if(S.rc[rk(r)])return show(S.rc[rk(r)]);b.innerHTML='<div class="tip">… kurz laden …</div>';
+ try{if(pfP)await pfP;if(S.rc[rk(r)])return show(S.rc[rk(r)]);const a=await ai(SYS(),'Erkläre allgemein und kurz: „'+r+'“. 2 bis 3 Sätze, die Formel, und ein kleines Beispiel mit Rechnung.',[],'minimal');S.rc[rk(r)]=a;save();show(a)}catch(e){b.innerHTML=`<div class="tip">⚠️ ${esc(e.message)}</div>`}}
+function mmz(){if(!cur)return toast('Zuerst eine Aufgabe senden.');window.open('https://www.google.com/search?q='+encodeURIComponent('site:mathemagazin.de Lambacher Schweizer Bayern Klasse '+U().klasse+' '+(cur.buch||cur.thema||cur.text.slice(0,60))),'_blank')}
+/* Zeichenfläche */
+function initCv(){const w=cw.clientWidth||600;if(!W){W=Math.round(w*1.6);H=1000}dp=Math.min(devicePixelRatio||1,2,Math.sqrt(4.5e6/(W*H)));
+ $('#cin').style.cssText=`width:${W}px;height:${H}px`;[cv,lz].forEach(c=>{c.style.width=W+'px';c.style.height=H+'px';c.width=Math.round(W*dp);c.height=Math.round(H*dp)});cx=cv.getContext('2d');lx=lz.getContext('2d');redraw()}
+function drawS(s){cx.strokeStyle=s.c;cx.lineWidth=s.w;cx.lineCap=cx.lineJoin='round';cx.beginPath();const p=s.p;cx.moveTo(p[0][0],p[0][1]);
+ if(s.line){cx.lineTo(p[1][0],p[1][1]);cx.stroke();if(s.lab){cx.fillStyle=s.c;cx.font='16px sans-serif';cx.fillText(s.lab,p[1][0]+8,p[1][1]-8)}return}
+ if(p.length==1)cx.lineTo(p[0][0]+.01,p[0][1]);for(let i=1;i<p.length;i++)cx.quadraticCurveTo(p[i-1][0],p[i-1][1],(p[i-1][0]+p[i][0])/2,(p[i-1][1]+p[i][1])/2);cx.lineTo(p[p.length-1][0],p[p.length-1][1]);cx.stroke()}
+function redraw(g=true){cx.setTransform(dp,0,0,dp,0,0);cx.fillStyle='#fff';cx.fillRect(0,0,W,H);
+ if(g&&S.set.grid){const k=S.set.gs;cx.strokeStyle='#c9d4ee';cx.lineWidth=1;cx.beginPath();for(let x=0;x<=W;x+=k){cx.moveTo(x,0);cx.lineTo(x,H)}for(let y=0;y<=H;y+=k){cx.moveTo(0,y);cx.lineTo(W,y)}cx.stroke()}strokes.forEach(drawS)}
+function near(s,p){const a=s.p;const pts=s.line?[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1].map(k=>[a[0][0]+(a[1][0]-a[0][0])*k,a[0][1]+(a[1][1]-a[0][1])*k]):a;return pts.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<20)}
+function erase(p){const n=strokes.length;strokes=strokes.filter(s=>!near(s,p));if(strokes.length!=n)redraw()}
+function flush(){raf=0;if(!dr||!dr.q||!dr.q.length)return;cx.strokeStyle=dr.c;cx.lineWidth=dr.w;cx.lineCap=cx.lineJoin='round';cx.beginPath();const a=dr.m||dr.p[dr.p.length-1];cx.moveTo(a[0],a[1]);
+ for(const p of dr.q){const q=dr.p[dr.p.length-1],m=[(q[0]+p[0])/2,(q[1]+p[1])/2];dr.p.push(p);cx.quadraticCurveTo(q[0],q[1],m[0],m[1]);dr.m=m}dr.q=[];cx.stroke()}
+function lzLoop(){if(lzOn)return;lzOn=1;const f=()=>{const n=performance.now();if(dr&&dr.laser&&laser.length)laser[laser.length-1].t=n;laser=laser.filter(p=>n-p.t<700);lx.setTransform(dp,0,0,dp,0,0);lx.clearRect(0,0,W,H);
+ laser.forEach(p=>{const a=1-(n-p.t)/700;lx.fillStyle='rgba(255,40,40,'+a*.8+')';lx.beginPath();lx.arc(p.x,p.y,3+8*a,0,6.3);lx.fill()});if(laser.length||(dr&&dr.laser))requestAnimationFrame(f);else{lzOn=0;lx.clearRect(0,0,W,H)}};requestAnimationFrame(f)}
+function begin(t){rc=cv.getBoundingClientRect();const p=[t.clientX-rc.left,t.clientY-rc.top];
+ if(tool=='laser'){dr={laser:1};laser.push({x:p[0],y:p[1],t:performance.now()});lzLoop();return}
+ if(tool=='er'){dr={er:1};erase(p);return}
+ const c=S.set.col,w=+S.set.pen;if(tool=='ruler'||tool=='geo'){dr={c,w,line:1,p:[p,p]};return}
+ dr={c,w,p:[p],q:[]};cx.fillStyle=c;cx.beginPath();cx.arc(p[0],p[1],w/2,0,6.3);cx.fill()}
+function move(t){if(!dr)return;const p=[t.clientX-rc.left,t.clientY-rc.top];
+ if(dr.laser){laser.push({x:p[0],y:p[1],t:performance.now()});return}
+ if(dr.er){erase(p);return}
+ if(dr.line){const a=dr.p[0];let q=p;if(tool=='geo'){const ang=Math.atan2(q[1]-a[1],q[0]-a[0]),sn=Math.round(ang/(Math.PI/12))*Math.PI/12,d=Math.hypot(q[0]-a[0],q[1]-a[1]);q=[a[0]+d*Math.cos(sn),a[1]+d*Math.sin(sn)];dr.lab=Math.round(((-sn*180/Math.PI)%360+360)%360)+'°'}
+  dr.p[1]=q;if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(dr&&dr.line){redraw();drawS(dr)}});return}
+ dr.q.push(p);if(!raf)raf=requestAnimationFrame(flush)}
+function end(){if(!dr)return;if(dr.q){flush();strokes.push(dr)}else if(dr.line){if(Math.hypot(dr.p[1][0]-dr.p[0][0],dr.p[1][1]-dr.p[0][1])>4)strokes.push(dr);redraw()}dr=null}
+const stylus=l=>[...l].find(t=>t.touchType=='stylus');
+cv.addEventListener('touchstart',e=>{const t=stylus(e.changedTouches);
+ if(!t){if(tid!=null||Date.now()-lastPen<900)e.preventDefault();return}
+ if(locked){toast('Bereits abgegeben.');e.preventDefault();return}e.preventDefault();tid=t.identifier;lastPen=Date.now();begin(t)},{passive:false});
+cv.addEventListener('touchmove',e=>{if(tid==null){if(Date.now()-lastPen<900)e.preventDefault();return}e.preventDefault();const t=[...e.changedTouches].find(x=>x.identifier==tid);if(!t)return;lastPen=Date.now();move(t)},{passive:false});
+const tend=e=>{if(tid==null)return;if([...e.changedTouches].some(x=>x.identifier==tid)){e.preventDefault();end();tid=null;lastPen=Date.now()}};
+cv.addEventListener('touchend',tend,{passive:false});cv.addEventListener('touchcancel',tend,{passive:false});
+function setTool(t){tool=t;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('sel',b.dataset.t==t))}
+document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>setTool(b.dataset.t));setTool('pen');
+$('#pc').value=S.set.col;$('#pw').value=S.set.pen;$('#pc').onchange=e=>{S.set.col=e.target.value;save()};$('#pw').onchange=e=>{S.set.pen=+e.target.value;save()};
+$('#bund').onclick=()=>{strokes.pop();redraw()};
+$('#bclr').onclick=function(){if(!this.a){this.a=1;this.textContent='Wirklich leeren?';setTimeout(()=>{this.a=0;this.textContent='🗑 Leeren'},3000)}else{this.a=0;this.textContent='🗑 Leeren';strokes=[];redraw()}};
+$('#bmh').onclick=()=>{H+=600;initCv();toast('Mehr Platz nach unten. Mit dem Finger scrollen.')};$('#bmw').onclick=()=>{W+=600;initCv();toast('Mehr Platz nach rechts. Mit dem Finger scrollen.')};
+function exitFs(){const s=$('#v-solve');if(s.classList.contains('fs')){s.classList.remove('fs');$('#bfs').textContent='⛶ Vollbild';$('#taskbox details').open=true}}
+$('#bfs').onclick=()=>{const s=$('#v-solve');if(s.classList.contains('fs'))exitFs();else{s.classList.add('fs');$('#bfs').textContent='⬜ Vollbild beenden';$('#taskbox details').open=false}};
+function png(max=1100,q=.8){redraw(false);let mx=0,my=0;strokes.forEach(s=>s.p.forEach(p=>{mx=Math.max(mx,p[0]);my=Math.max(my,p[1])}));
+ const sw=Math.min(cv.width,Math.round((mx+40)*dp)),sh=Math.min(cv.height,Math.round((my+40)*dp)),k=Math.min(1,max/Math.max(sw,sh)),c=document.createElement('canvas');c.width=sw*k;c.height=sh*k;c.getContext('2d').drawImage(cv,0,0,sw,sh,0,0,c.width,c.height);redraw();return c.toDataURL('image/jpeg',q)}
+/* Hilfe, Bewertung */
+async function tip(k){if(!cur)return toast('Zuerst eine Aufgabe im Tab „Aufgabe“ senden.');cur.tips++;
+ const q={erkl:'Erkläre die gesamte Aufgabe zuerst allgemein: Was ist gegeben, was ist gesucht, welche Verfahren und Regeln passen? Löse noch nicht.',
+ step:'Schau dir meine bisherige handschriftliche Lösung an (Bild). Prüfe ZUERST, ob das bisher Geschriebene richtig ist. Wenn nicht, nenne die Fehler und wie es richtig geht. Wenn alles richtig ist, nenne NUR den nächsten Schritt, ohne den Rest zu lösen.',
+ hint:'Gib einen kleinen Denkanstoß zum Lösungsweg, ohne die Lösung zu verraten.'}[k],b=$('#tipbox');b.innerHTML='<div class="tip">… denke nach …</div>';
+ try{const a=await ai(SYS(),'Aufgabe:\n'+cur.text+'\n\n'+q,k=='step'&&strokes.length?[png()]:[]);cur.log.push({r:'u',t:{erkl:'💡 Aufgabe erklären',step:'👣 Nächster Schritt',hint:'🔎 Hinweis'}[k]},{r:'a',t:a});b.innerHTML=`<div class="tip">${esc(a)}</div>`;b.scrollIntoView({block:'nearest'})}catch(e){b.innerHTML=`<div class="tip">⚠️ ${esc(e.message)}</div>`}}
+function lockUI(v){locked=v;const b=$('#bdone');b.disabled=v;b.textContent=v?'✅ Abgegeben':'✅ Fertig'}
+function retry(){strokes=[];redraw();lockUI(false);$('#res').innerHTML='';$('#tipbox').innerHTML='<div class="tip"><b>Erklärung:</b>\n'+esc(lastExp)+'</div>';toast('Löse die Aufgabe jetzt noch einmal mit der Erklärung.')}
+function nextTask(){cur=null;chat=[];rChat();$('#go').hidden=true;strokes=[];$('#res').innerHTML=$('#tipbox').innerHTML='';lockUI(false);V('chat')}
+async function done(){if(busy||locked)return;if(!cur)return toast('Zuerst eine Aufgabe im Tab „Aufgabe“ senden.');if(!strokes.length)return toast('Schreibe zuerst deine Lösung ins Feld.');
+ busy=1;lockUI(true);const t=cur;t.attempts=(t.attempts||0)+1;$('#res').innerHTML='<div class="box">… Bewertung läuft, das kann bis zu einer Minute dauern …</div>';
+ try{const img=png(),a=await ai(SYS()+({streng:' Bewerte streng.',mild:' Bewerte wohlwollend.'}[S.set.streng]||' Bewerte fair wie eine Lehrkraft.'),'Aufgabe:\n'+t.text+'\n\nDas Bild zeigt meine handschriftliche Lösung. Prüfe, ob Rechenweg UND Endergebnis richtig sind. Antworte AUSSCHLIESSLICH in genau diesem Format, jede Angabe beginnt in einer neuen Zeile:\nRICHTIG: JA oder NEIN\nPUNKTE: (Zahl 0-100, Qualität von Rechenweg und Darstellung)\nGUT: was war gut\nFEHLER: was war falsch oder fehlt\nLOESUNG: bei NEIN eine verständliche Erklärung Schritt für Schritt, bei JA eine kurze Musterlösung\nTIPP: Hinweis zum Üben',[img],'medium');
+ const g=k=>{const m=a.match(new RegExp(k+'\\s*:\\s*([\\s\\S]*?)(?=\\n\\s*(?:RICHTIG|PUNKTE|GUT|FEHLER|LOESUNG|TIPP)\\s*:|$)','i'));return m?m[1].trim():''},rm=a.match(/RICHTIG\s*:\s*(JA|NEIN)/i);if(!rm)throw new Error('Antwort der KI nicht lesbar: '+a.slice(0,300));
+ const ok=rm[1].toUpperCase()=='JA',pn=a.match(/PUNKTE\s*:\s*(\d+)/i),j={ok,punkte:pn?+pn[1]:100,richtig:g('GUT'),fehler:g('FEHLER'),loesung:g('LOESUNG'),tipp:g('TIPP')};
+ t.fb=j;t.sol=png(700,.5);t.log.push({r:'a',t:(ok?'✅ Richtig. ':'❌ Noch nicht richtig. ')+j.fehler+'\n'+j.loesung});if(!U().tasks.includes(t))U().tasks.unshift(t);
+ if(ok){t.status='gelöst';t.score=Math.max(50,Math.min(100,j.punkte)-S.set.abzug*(t.attempts-1));save();
+  $('#res').innerHTML=`<div class="box"><div class="sc">✅ Richtig! ${t.score}% · Note ${note(t.score)}</div><p><b>👍 Gut:</b> ${esc(j.richtig)}</p><p><b>✅ Musterlösung:</b> ${esc(j.loesung)}</p><p><b>💡 Tipp:</b> ${esc(j.tipp)}</p><button class="btn" onclick="nextTask()">Nächste Aufgabe</button></div>`;cur=null}
+ else{t.status='offen';save();lastExp=j.loesung;$('#res').innerHTML=`<div class="box"><div class="sc">❌ Noch nicht richtig</div><p>Dafür gibt es noch keine Note. Lies die Erklärung und löse die Aufgabe noch einmal.</p><p><b>❗ Fehler:</b> ${esc(j.fehler)}</p><p><b>📖 Erklärung:</b> ${esc(j.loesung)}</p><p><b>💡 Tipp:</b> ${esc(j.tipp)}</p><button class="btn ok" onclick="retry()">🔁 Mit Erklärung neu lösen</button></div>`}
+ $('#res').scrollIntoView({block:'nearest'})}
+ catch(e){t.attempts--;lockUI(false);$('#res').innerHTML=`<div class="box">⚠️ ${esc(e.message)}</div>`}finally{busy=0}}
+function prac(txt,th){cur={id:Date.now(),text:txt,thema:th,buch:'',regeln:[],tips:0,attempts:0,date:new Date().toISOString(),log:[],rexp:{}};strokes=[];lockUI(false);$('#res').innerHTML=$('#tipbox').innerHTML='';V('solve')}
+/* Übersicht */
+function taskHtml(x){return `<details class="box"><summary>${new Date(x.date).toLocaleDateString('de-DE')} · ${x.score!=null?`<span class="pill">${x.score}% · Note ${note(x.score)}</span>`:'<span class="pill">offen, noch keine Note</span>'} · ${esc(x.text.slice(0,60))}…</summary>
+ <p style="white-space:pre-wrap">${esc(x.text)}</p>${x.sol?`<p><b>Meine Lösung:</b><br><img src="${x.sol}" style="max-width:100%;border:1px solid #dde;border-radius:10px"></p>`:''}
+ ${x.fb?`<p><b>👍</b> ${esc(x.fb.richtig)}</p><p><b>❗</b> ${esc(x.fb.fehler)}</p><p><b>✅</b> ${esc(x.fb.loesung)}</p><p><b>💡</b> ${esc(x.fb.tipp)}</p>`:''}
+ <details><summary>💬 Verlauf</summary>${(x.log||[]).map(m=>`<div class="m ${m.r}" style="max-width:100%;margin:6px 0">${esc(m.t)}</div>`).join('')||'Kein Verlauf.'}</details>
+ <small>Thema: ${esc(x.thema||'–')} · Versuche: ${x.attempts||1} · Tipps: ${x.tips||0}</small></details>`}
+function ausHtml(t){const m={};t.forEach(x=>{const k=x.thema||'Ohne Thema';m[k]=m[k]||{n:0,s:0,c:0};m[k].n++;if(x.score!=null){m[k].s+=x.score;m[k].c++}});const ks=Object.keys(m);
+ return `<div class="box"><h3 style="margin-top:0">Themen</h3>${ks.length?ks.map(k=>`<div class="row" style="justify-content:space-between;margin-bottom:4px"><span>${esc(k)}</span><span class="pill">${m[k].c?Math.round(m[k].s/m[k].c)+'%':'offen'} · ${m[k].n} Aufg.</span></div>`).join(''):'Noch keine Daten.'}<br><button class="btn" onclick="auswert()">🧠 KI-Auswertung</button><div id="ausw"></div></div>
+ <div class="box"><h3 style="margin-top:0">Übungsaufgaben</h3><label>Thema</label><input class="f" id="ut" list="utl" value="${esc(ks[0]||'')}" placeholder="Thema"><datalist id="utl">${ks.map(k=>`<option value="${esc(k)}">`).join('')}</datalist><label>Schwierigkeit</label><select id="us" class="f"><option>leicht</option><option selected>mittel</option><option>schwer</option></select><br><br><button class="btn ok" onclick="uebg()">✨ Aufgaben erstellen</button><div id="ueb"></div></div>`}
+function over(){const t=U().tasks,sc=t.filter(x=>x.score!=null),avg=sc.length?Math.round(sc.reduce((a,x)=>a+x.score,0)/sc.length):0;
+ $('#v-over').innerHTML=`<div class="box"><h3 style="margin-top:0">Gesamtübersicht – ${esc(U().name)} (Kl. ${U().klasse})</h3>${sc.length?`<div class="sc">Note ${note(avg)} <span class="pill">Ø ${avg}%</span></div>`:'Noch keine Note. Sie entsteht, sobald eine Aufgabe richtig gelöst ist.'}<div>${sc.length} gelöst, ${t.length-sc.length} offen</div></div>
+ <div class="row" style="margin-bottom:10px"><button class="btn ${ot=='a'?'':'g'}" onclick="ot='a';over()">✅ Gerechnete Aufgaben</button><button class="btn ${ot=='w'?'':'g'}" onclick="ot='w';over()">🧠 Auswertung</button></div>`+(ot=='a'?(t.map(taskHtml).join('')||'<div class="box">Noch keine Aufgaben.</div>'):ausHtml(t))}
+async function auswert(){const b=$('#ausw'),t=U().tasks.map(x=>`${x.thema||'?'}: ${x.score!=null?x.score+'%':'offen'}, Versuche ${x.attempts||1}, Tipps ${x.tips||0}`).join('\n');if(!t)return toast('Noch keine Aufgaben.');b.innerHTML='<div class="tip">… analysiere …</div>';
+ try{const a=await ai(SYS(),'Hier die Ergebnisse des Schülers:\n'+t+'\n\nWelche Themen sitzen, welche sollte er verbessern? Gib kurz: Stärken, Verbesserungsbedarf, konkrete Empfehlung.');b.innerHTML=`<div class="tip">${esc(a)}</div>`}catch(e){b.innerHTML=`<div class="tip">⚠️ ${esc(e.message)}</div>`}}
+let UE=[];async function uebg(){const th=$('#ut').value.trim(),sw=$('#us').value,b=$('#ueb');if(!th)return toast('Bitte ein Thema eintragen.');b.innerHTML='<div class="tip">… erstelle Aufgaben …</div>';
+ try{const a=await ai(SYS(),`Erstelle 3 neue Übungsaufgaben zum Thema „${th}“ für Jahrgangsstufe ${U().klasse}, Schwierigkeit ${sw}, im Stil des Lambacher Schweizer Bayern. Nummeriere 1., 2., 3., jede in einem eigenen Absatz, ohne Lösung, ohne Einleitung.`);
+ UE=a.split(/\n\s*(?=\d\.\s)/).map(x=>x.trim()).filter(Boolean);b.innerHTML=UE.map((x,i)=>`<div class="box" style="margin-top:8px"><div style="white-space:pre-wrap">${esc(x)}</div><br><button class="btn ok" onclick="prac(UE[${i}],'${esc(th).replace(/'/g,'’')}')">✍️ Lösen</button></div>`).join('')}catch(e){b.innerHTML=`<div class="tip">⚠️ ${esc(e.message)}</div>`}}
+/* Prüfung */
+function pru(){const u=U(),th=u.themen[u.klasse]||[];
+ $('#v-pru').innerHTML=`<div class="box"><h3 style="margin-top:0">Prüfung anlegen</h3><label>Name</label><input class="f" id="pn" placeholder="z. B. Ex zu Funktionen"><label>Datum der Prüfung</label><input class="f" type="date" id="pd"><label>Art</label><select id="pa" class="f"><option>Abfrage</option><option>Ex</option><option>Schulaufgabe</option></select>
+ <label>Themen (Klasse ${u.klasse}, Lambacher Schweizer Bayern)</label><div id="pth">${th.map((x,i)=>`<label class="th"><input type="checkbox" class="thc" value="${esc(x)}"> ${esc(x)}</label>`).join('')||'<small>Noch nicht geladen.</small>'}</div><button class="btn g" onclick="loadTh()">📚 Themen für Klasse ${u.klasse} laden</button>
+ <label>Lernmaterial (Fotos von Heft/Buch/Zusammenfassung, PDF)</label><label class="btn g up" style="display:inline-block">📎 Hinzufügen<input type="file" id="pm" accept="image/*,application/pdf" multiple></label> <span id="pmv">${pmedia.length?pmedia.length+' Datei(en)':''}</span>
+ <br><br><button class="btn ok" onclick="mkPlan()">📋 Lernplan erstellen</button></div>`+(u.pru.map(p=>`<details class="box"><summary><b>${esc(p.name)}</b> · ${esc(p.art)} am ${new Date(p.date).toLocaleDateString('de-DE')}</summary><div class="tip" style="white-space:pre-wrap">${esc(p.plan)}</div><br><div class="row"><button class="btn g" onclick="replan(${p.id})">🔄 An meinen Stand anpassen</button><button class="btn r" onclick="delP(${p.id})">🗑 Löschen</button></div></details>`).join('')||'');
+ $('#pm').onchange=async e=>{for(const f of [...e.target.files].slice(0,6)){try{pmedia.push(await fileData(f,1200))}catch(x){toast('⚠️ '+x.message)}}$('#pmv').textContent=pmedia.length+' Datei(en)';e.target.value=''}}
+async function loadTh(){const u=U();toast('Themen werden geladen …');try{const a=await ai(SYS(),`Nenne die Themen bzw. Kapitel des Mathematiklehrplans (LehrplanPLUS Gymnasium Bayern, Lambacher Schweizer Bayern) für Jahrgangsstufe ${u.klasse}. Nur die Liste, ein Thema pro Zeile, ohne Nummerierung, 8 bis 14 Themen.`);
+ u.themen[u.klasse]=a.split('\n').map(x=>x.replace(/^[\s\-*•\d.)]+/,'').trim()).filter(Boolean).slice(0,20);save();pru()}catch(e){toast('⚠️ '+e.message)}}
+function stand(){const m={};U().tasks.forEach(x=>{const k=x.thema||'Ohne Thema';m[k]=m[k]||[];if(x.score!=null)m[k].push(x.score)});return Object.keys(m).map(k=>`${k}: ${m[k].length?Math.round(m[k].reduce((a,b)=>a+b,0)/m[k].length)+'% (gelöst '+m[k].length+')':'noch nicht gelöst'}`).join('\n')||'Noch keine Aufgaben gelöst.'}
+async function genPlan(p,imgs){const d=Math.max(1,Math.ceil((new Date(p.date)-new Date(new Date().toDateString()))/864e5));
+ return ai(SYS(),`Heute ist ${new Date().toLocaleDateString('de-DE')}. Die ${p.art} „${p.name}“ ist am ${new Date(p.date).toLocaleDateString('de-DE')} (in ${d} Tagen). Themen: ${p.themen.join('; ')||'(keine ausgewählt)'}.\nKenntnisstand aus gelösten Aufgaben:\n${stand()}\n\nErstelle einen Lernplan für jeden einzelnen Tag bis zum Prüfungstag: Datum, Thema, konkrete Tätigkeiten und Aufgaben, ca. Minuten. Gewichte schwache Themen stärker, plane am Ende Wiederholung und eine Probe-Prüfung ein. Beachte Art: ${p.art}. Falls Bilder oder Dateien angehängt sind: nutze die erkennbaren Regeln und Merksätze und liste sie am Ende als „Merkliste“ mit je einem Beispiel.`,imgs)}
+async function mkPlan(){const n=$('#pn').value.trim(),d=$('#pd').value;if(!n||!d)return toast('Bitte Name und Datum eintragen.');const p={id:Date.now(),name:n,date:d,art:$('#pa').value,themen:[...document.querySelectorAll('.thc:checked')].map(x=>x.value)};toast('Lernplan wird erstellt …');
+ try{p.plan=await genPlan(p,pmedia);U().pru.unshift(p);pmedia=[];save();pru()}catch(e){toast('⚠️ '+e.message)}}
+async function replan(id){const p=U().pru.find(x=>x.id==id);toast('Plan wird angepasst …');try{p.plan=await genPlan(p,[]);save();pru()}catch(e){toast('⚠️ '+e.message)}}
+function delP(id){U().pru=U().pru.filter(x=>x.id!=id);save();pru()}
+/* Einstellungen */
+const KL=n=>[5,6,7,8,9,10,11,12,13].map(k=>`<option ${k==n?'selected':''}>${k}</option>`).join('');
+function sett(){const s=S.set;$('#v-set').innerHTML=`<div class="box"><h3 style="margin-top:0">Benutzer</h3>${S.users.map(x=>`<div class="row" style="margin-bottom:8px"><input class="f" id="un${x.id}" value="${esc(x.name)}" style="flex:1;min-width:130px"><select id="uk${x.id}">${KL(x.klasse)}</select><button class="btn g" onclick="ren(${x.id})">💾 Speichern</button><button class="btn r" id="dl${x.id}" onclick="del(${x.id})">🗑 Löschen</button></div>`).join('')}
+ <div class="row"><input class="f" id="nn" placeholder="Neuer Benutzer" style="flex:1;min-width:130px"><select id="nk">${KL(8)}</select><button class="btn" onclick="add()">+ Anlegen</button></div><small>Zahl = Klasse (Jahrgangsstufe).</small></div>
+ <div class="box"><h3 style="margin-top:0">Schreiben & Lernen</h3><label><input type="checkbox" ${s.grid?'checked':''} onchange="S.set.grid=this.checked;save()"> Kästchen anzeigen</label><label>Kästchengröße</label><input type="range" min="18" max="44" value="${s.gs}" onchange="S.set.gs=+this.value;save()">
+ <label>Bewertung</label><select class="f" onchange="S.set.streng=this.value;save()">${['mild','normal','streng'].map(x=>`<option ${x==s.streng?'selected':''}>${x}</option>`).join('')}</select><label>Erklärstil</label><select class="f" onchange="S.set.stil=this.value;save()">${['kurz','normal','ausführlich'].map(x=>`<option ${x==s.stil?'selected':''}>${x}</option>`).join('')}</select>
+ <label>Abzug pro Fehlversuch (Prozentpunkte)</label><input class="f" type="number" min="0" max="50" value="${s.abzug}" onchange="S.set.abzug=+this.value;save()"></div>
+ <div class="box"><h3 style="margin-top:0">Backup</h3><div class="row"><button class="btn g" onclick="exp()">⬇︎ Exportieren</button><label class="btn g up">⬆︎ Importieren<input type="file" accept=".json,application/json" onchange="imp(this)"></label></div><small>Damit ziehst du Benutzer und Aufgaben auf ein anderes Gerät um.</small></div>
+ <div class="box"><h3 style="margin-top:0">KI · Version 4</h3><label>Anbieter</label><select class="f" id="kp"><option value="openrouter" ${S.prov=='openrouter'?'selected':''}>OpenRouter</option><option value="gemini" ${S.prov=='gemini'?'selected':''}>Google Gemini</option></select>
+ <label>OpenRouter-Schlüssel</label><input class="f" id="ok" type="password" value="${esc(S.okey)}"><label>OpenRouter-Modell</label><input class="f" id="om" value="${esc(S.omodel)}">
+ <label>Gemini-Schlüssel</label><input class="f" id="ky" type="password" value="${esc(S.key)}"><label>Gemini-Modell</label><input class="f" id="md" value="${esc(S.model)}"><br><br>
+ <button class="btn" onclick="saveKI();toast('Gespeichert ✓')">Speichern</button> <button class="btn g" onclick="testConn()">🔌 Verbindung testen</button><div id="tres" class="tip" hidden></div></div>`}
+function saveKI(){S.prov=$('#kp').value;S.okey=ckx($('#ok').value);S.omodel=$('#om').value.trim();S.key=ckx($('#ky').value);S.model=$('#md').value.trim();save()}
+async function testConn(){const o=$('#tres');o.hidden=false;saveKI();o.textContent='… teste '+S.prov+' …';const t0=Date.now();
+ try{const t=await ai('Antworte kurz.','Antworte nur mit dem Wort: OK',[],'minimal');o.textContent='✅ '+S.prov+' klappt ('+((Date.now()-t0)/1000).toFixed(1)+' s): '+t.slice(0,40)}catch(e){o.textContent='❌ '+e.message}}
+function exp(){const b=new Blob([JSON.stringify({users:S.users,cur:S.cur,set:S.set})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mathe-backup.json';a.click()}
+function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.users)throw 0;S.users=d.users;S.cur=d.cur||d.users[0].id;S.set=Object.assign(S.set,d.set);S.users.forEach(u=>{u.klasse=u.klasse||8;u.pru=u.pru||[];u.themen=u.themen||{}});save();users();resetAll();sett();toast('Import fertig ✓')}catch(e){toast('Datei nicht lesbar.')}};r.readAsText(f)}
+function add(){const n=$('#nn').value.trim();if(!n)return toast('Bitte einen Namen eingeben.');const id=Date.now();S.users.push({id,name:n,klasse:+$('#nk').value,tasks:[],pru:[],themen:{}});S.cur=id;save();users();resetAll();sett();toast('Benutzer angelegt ✓')}
+function ren(id){const n=$('#un'+id).value.trim();if(!n)return toast('Name darf nicht leer sein.');const u=S.users.find(x=>x.id==id);u.name=n;u.klasse=+$('#uk'+id).value;save();users();sett();toast('Gespeichert ✓')}
+function del(id){const b=$('#dl'+id);if(S.users.length<2)return toast('Mindestens ein Benutzer muss bleiben.');if(!b.a){b.a=1;b.textContent='Wirklich löschen?';setTimeout(()=>{if(b.isConnected){b.a=0;b.textContent='🗑 Löschen'}},3500);return}
+ S.users=S.users.filter(u=>u.id!=id);if(S.cur==id){S.cur=S.users[0].id;resetAll()}save();users();sett();toast('Benutzer gelöscht')}
+users();rChat();save();V('chat');
+</script></body></html>
