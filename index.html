@@ -129,19 +129,27 @@ function redraw(g=true){const d=dp,w=cv.width/d,h=cv.height/d;cx.setTransform(d,
 function drawS(s){cx.strokeStyle=s.c;cx.lineWidth=s.w;cx.lineCap=cx.lineJoin='round';cx.beginPath();const p=s.p;cx.moveTo(p[0][0],p[0][1]);if(p.length==1)cx.lineTo(p[0][0]+.01,p[0][1]);for(let i=1;i<p.length;i++)cx.quadraticCurveTo(p[i-1][0],p[i-1][1],(p[i-1][0]+p[i][0])/2,(p[i-1][1]+p[i][1])/2);cx.lineTo(p[p.length-1][0],p[p.length-1][1]);cx.stroke()}
 let rc=null;const pt=e=>{const r=rc||(rc=cv.getBoundingClientRect());return[e.clientX-r.left,e.clientY-r.top]};
 function erase(p){const n=strokes.length;strokes=strokes.filter(s=>!s.p.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<20));if(strokes.length!=n)redraw()}
-let raf=0,hint=0;
+let raf=0,hint=0,tid=null;const TOUCH="ontouchstart" in window;
 function flush(){raf=0;if(!dr||dr.er||!dr.q.length)return;cx.strokeStyle=dr.c;cx.lineWidth=dr.w;cx.lineCap=cx.lineJoin='round';cx.beginPath();const a=dr.m||dr.p[dr.p.length-1];cx.moveTo(a[0],a[1]);for(const p of dr.q){const q=dr.p[dr.p.length-1],m=[(q[0]+p[0])/2,(q[1]+p[1])/2];dr.p.push(p);cx.quadraticCurveTo(q[0],q[1],m[0],m[1]);dr.m=m}dr.q=[];cx.stroke()}
 function startStroke(e){if(dr&&!dr.er&&dr.p.length)strokes.push(dr);rc=cv.getBoundingClientRect();try{cv.setPointerCapture(e.pointerId)}catch(x){}
  const p=pt(e);if(tool=='er'){dr={er:1,id:e.pointerId};erase(p)}else{dr={c:'#14213d',w:2.6,p:[p],q:[],id:e.pointerId};cx.fillStyle=dr.c;cx.beginPath();cx.arc(p[0],p[1],1.3,0,6.3);cx.fill()}}
 function endStroke(){if(!dr)return;if(!dr.er){flush();strokes.push(dr)}dr=null}
-cv.onpointerdown=e=>{if(tool=='sc')return;if(e.pointerType!='pen'){if(!hint){hint=1;toast('Schreiben geht nur mit dem Apple Pencil. Zum Scrollen ✋ wählen.');setTimeout(()=>hint=0,4000)}return}
+cv.onpointerdown=e=>{if(TOUCH||tool=='sc')return;if(e.pointerType!='pen'){if(!hint){hint=1;toast('Schreiben geht nur mit dem Apple Pencil. Zum Scrollen ✋ wählen.');setTimeout(()=>hint=0,4000)}return}
  if(locked)return toast('Bereits abgegeben.');e.preventDefault();startStroke(e)};
-cv.onpointermove=e=>{if(e.pointerType!='pen')return;const down=(e.buttons&1)||e.pressure>0;
+cv.onpointermove=e=>{if(TOUCH||e.pointerType!='pen')return;const down=(e.buttons&1)||e.pressure>0;
  if(!dr&&down&&tool!='sc'&&!locked){e.preventDefault();startStroke(e);return}
  if(!dr||e.pointerId!==dr.id)return;if(!down){endStroke();return}e.preventDefault();
  const ev=e.getCoalescedEvents?e.getCoalescedEvents():[],L=ev.length?ev:[e];
  if(dr.er){L.forEach(x=>erase(pt(x)));return}for(const x of L)dr.q.push(pt(x));if(!raf)raf=requestAnimationFrame(flush)};
-cv.onpointerup=cv.onpointercancel=e=>{if(dr&&e.pointerId===dr.id)endStroke()};
+cv.onpointerup=cv.onpointercancel=e=>{if(!TOUCH&&dr&&e.pointerId===dr.id)endStroke()};
+const stylus=l=>[...l].find(t=>t.touchType=='stylus');
+cv.addEventListener('touchstart',e=>{if(tool=='sc')return;const t=stylus(e.changedTouches);
+ if(!t){if(!hint){hint=1;toast('Schreiben geht nur mit dem Apple Pencil. Zum Scrollen ✋ wählen.');setTimeout(()=>hint=0,4000)}return}
+ if(locked)return toast('Bereits abgegeben.');e.preventDefault();tid=t.identifier;startStroke({pointerId:'t'+tid,clientX:t.clientX,clientY:t.clientY})},{passive:false});
+cv.addEventListener('touchmove',e=>{if(tid==null||!dr)return;const t=[...e.changedTouches].find(x=>x.identifier==tid);if(!t)return;e.preventDefault();
+ const p=pt(t);if(dr.er){erase(p);return}dr.q.push(p);if(!raf)raf=requestAnimationFrame(flush)},{passive:false});
+const tend=e=>{if(tid==null)return;if([...e.changedTouches].some(x=>x.identifier==tid)){e.preventDefault();endStroke();tid=null}};
+cv.addEventListener('touchend',tend,{passive:false});cv.addEventListener('touchcancel',tend,{passive:false});
 function setTool(t){tool=t;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('sel',b.id=='t-'+t));cv.style.touchAction=t=='sc'?'pan-y pinch-zoom':'none'}
 $('#t-pen').onclick=()=>setTool('pen');$('#t-er').onclick=()=>setTool('er');$('#t-sc').onclick=()=>setTool('sc');setTool('pen');
 $('#bund').onclick=()=>{strokes.pop();redraw()};
