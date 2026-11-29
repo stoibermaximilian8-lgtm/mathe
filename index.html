@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mathe-Lernumgebung</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;font:17px -apple-system,system-ui,sans-serif;background:#f2f4f8;color:#1c2330;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#1e3461;color:#fff;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;flex:1}
+select,input,textarea,button{font:inherit}button{cursor:pointer}
+header select{padding:8px;border-radius:10px;border:0}
+nav{display:flex;gap:6px;padding:8px 14px;background:#fff;border-bottom:1px solid #dde;overflow-x:auto}
+nav button{flex:1;padding:11px;border:0;border-radius:10px;background:#eef1f8;font-weight:600;white-space:nowrap;color:#1c2330}
+nav button.on{background:#2b4b80;color:#fff}
+main{max-width:980px;margin:0 auto;padding:14px}
+.btn{padding:11px 16px;border:0;border-radius:12px;background:#2b4b80;color:#fff;font-weight:600;display:inline-block;text-align:center}
+.btn.g{background:#e3e8f5;color:#1e3461}.btn.r{background:#c62828}.btn.ok{background:#2e7d32}.btn.s{padding:7px 12px;font-size:15px;border-radius:10px}
+.btn:disabled{opacity:.45}
+.sel{background:#f59e0b!important;color:#111!important;border-color:#f59e0b!important}
+.up{position:relative;overflow:hidden}.up input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:100px}
+.msgs{display:flex;flex-direction:column;gap:10px;min-height:28vh;margin-bottom:12px}
+.m{padding:12px 15px;border-radius:16px;max-width:85%;line-height:1.55}
+.m.u{align-self:flex-end;background:#2b5cd6;color:#fff;white-space:pre-wrap}.m.a{background:#fff;border:1px solid #dde}
+.m img{max-width:100%;max-height:260px;border-radius:10px;display:block;margin-bottom:6px}
+.box{background:#fff;border:1px solid #dde;border-radius:16px;padding:14px;margin-bottom:12px}
+.box h3{margin:0 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+textarea{width:100%;min-height:70px;border:1px solid #ccd;border-radius:12px;padding:10px;resize:vertical}
+.pv{display:flex;align-items:center;gap:10px;background:#eef1f8;border-radius:14px;padding:8px;margin-bottom:8px;width:fit-content;max-width:100%}
+.pv img{height:64px;width:64px;object-fit:cover;border-radius:10px}
+.pv .x,.x2{border:0;background:#c62828;color:#fff;border-radius:50%;width:30px;height:30px;font-size:14px;flex:none}
+.sc{font-size:30px;font-weight:800}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:#e3e8f5;font-weight:700;font-size:.85em;color:#1e3461}
+.pill.gr{background:#e3f4e5;color:#1b5e20}.pill.rd{background:#fde8e8;color:#b71c1c}
+.tip{background:#fff8e1;border:1px solid #f1d98a;border-radius:12px;padding:12px;margin-top:8px;line-height:1.6}
+details{margin-bottom:8px}summary{cursor:pointer;font-weight:600}
+label{display:block;margin:12px 0 4px;font-weight:600}
+input.f,select.f{width:100%;padding:10px;border:1px solid #ccd;border-radius:10px;background:#fff}
+.sm{font-size:14px;color:#5b6478}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500;margin:12px 0 4px}.chk input{width:22px;height:22px;flex:none}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c2330;color:#fff;padding:12px 18px;border-radius:14px;z-index:300;max-width:90%;box-shadow:0 6px 20px #0005}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pbar{height:10px;background:#e6e9f2;border-radius:99px;overflow:hidden;margin:10px 0 4px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#2e7d32,#66bb6a);border-radius:99px}
+.cd{min-width:68px;text-align:center;background:#eef2fb;border-radius:14px;padding:8px 10px;font-size:26px;font-weight:800;color:#1e3461;line-height:1}.cd small{display:block;font-size:12px;font-weight:600;margin-top:2px}.cd.hot{background:#fde8e8;color:#c62828}
+.pday{border-left:3px solid #c9d3ea;padding:2px 0 4px 12px;margin:12px 0}.pday.today{border-color:#f59e0b}.pday.past{opacity:.8}
+.pdh{font-weight:700;margin-bottom:4px}
+.pit{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:6px 0;line-height:1.45}.pit input{width:22px;height:22px;flex:none;margin-top:1px}.pit span{flex:1}.pit.done span{text-decoration:line-through;color:#7a8297}.pit.miss span{color:#c62828}
+.mini{border:1px solid #c9d3ea;background:#eef2fb;border-radius:8px;padding:3px 9px;flex:none;color:#1e3461}
+.wk{display:flex;gap:6px;align-items:flex-end;height:84px;margin-top:10px}.wk div{flex:1;text-align:center;font-size:11px;color:#5b6478;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.wk i{display:block;background:#7aa2f7;border-radius:6px 6px 0 0;margin:0 auto 3px;width:70%;min-height:2px}.wk .ok i{background:#43a047}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}.stat>div{background:#f6f7fb;border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:24px}
+sup,sub{font-size:.72em;line-height:0}
+.mtx{white-space:pre-wrap;line-height:1.6}
+.md{line-height:1.6}.md p{margin:0 0 .8em}.md>:last-child{margin-bottom:0}
+.md h5{font-size:1.15em;margin:.1em 0 .7em;line-height:1.35}
+.md ul,.md ol{margin:.1em 0 .85em;padding-left:1.35em}.md li{margin:.4em 0}
+.md code{background:#e8ebf2;border-radius:4px;padding:0 4px}
+.md .eq{font-family:ui-monospace,Menlo,monospace;background:#f1f4fa;border-left:3px solid #2b5cd6;border-radius:6px;padding:5px 10px;margin:.4em 0 .8em;font-size:.95em;white-space:pre-wrap}
+.md .eq+.eq{margin-top:-.5em}.md b{color:#12204a}
+.pinbox{max-width:360px;margin:30px auto;text-align:center}
+/* ---------- Lösen (GoodNotes-Stil) ---------- */
+#v-solve{position:fixed;inset:0;z-index:100;background:#1c1c1e;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);color:#fff}
+#gtabs{height:50px;flex:none;background:#1e3461;display:flex;align-items:flex-end;gap:8px;padding:0 10px}
+#gtabs .gi,#gtabs .gok,#gtabs .gtime{align-self:center}
+.gtab{background:#2b4b80;color:#fff;border-radius:12px 12px 0 0;padding:11px 22px;font-size:17px;min-width:220px;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtime{font-size:14px;color:#c9d3ea;margin-right:6px}
+#gtop{height:58px;flex:none;background:#2b4b80;border-bottom:1px solid #0004;display:flex;align-items:center;justify-content:space-between;padding:0 10px;gap:8px}
+#gtop>div{display:flex;align-items:center;gap:6px}
+.gi,.gt{border:0;background:transparent;color:#fff;border-radius:12px;min-width:44px;height:44px;font-size:20px;display:flex;align-items:center;justify-content:center;padding:0 10px}
+.gt{width:54px;height:46px}.gt.on,.gi.on{background:#dfe6f1;color:#1e3461}
+.gok{border:0;background:#2e7d32;color:#fff;font-weight:700;border-radius:12px;height:40px;padding:0 18px;font-size:16px}.gok:disabled{opacity:.6}
+#gbody{flex:1;display:flex;min-height:0}#gbody.lh{flex-direction:row-reverse}
+#gmain{position:relative;flex:1;min-width:0;overflow:hidden}
+#cw{position:absolute;inset:0;overflow:hidden;touch-action:none}
+#cv,#lz{position:absolute;left:0;top:0;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#lz{pointer-events:none}
+#gund{position:absolute;top:10px;left:10px;z-index:6;display:flex;gap:2px;background:#2a2b2e;border:1px solid #3a3b3f;border-radius:16px;padding:6px}
+#gund button{border:0;background:transparent;color:#cfd2d8;font-size:22px;width:40px;height:36px}
+#gopt{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;background:#2a2b2e;border:1px solid #3a3b3f;border-radius:18px;padding:8px 14px;max-width:calc(100% - 190px);overflow-x:auto}
+.gw{border:0;background:transparent;border-radius:10px;width:48px;height:36px;display:flex;align-items:center;justify-content:center;flex:none;color:#e5e7eb}.gw i{display:block;width:26px;background:#e5e7eb;border-radius:3px}.gw.on{background:#4b4d52}.gw.pt{width:44px}.gw.pt.on{background:#4f8a9c}
+.gc{width:30px;height:30px;border-radius:50%;border:2px solid transparent;flex:none;position:relative;padding:0}.gc.on{box-shadow:0 0 0 3px #4e7cff}.gc.cc{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);overflow:hidden}.gc.cc input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.gsep{width:1px;height:26px;background:#4b4d52;flex:none}
+.gm{border:0;background:#3a3b3f;color:#fff;border-radius:10px;padding:8px 12px;font-size:15px;display:flex;align-items:center;gap:6px;flex:none;margin:0;font-weight:500}.gm.on{background:#4e7cff}.gm input{background:#1b1c1e;color:#fff;border:1px solid #555;border-radius:6px;padding:4px}
+.gh{color:#cfd2d8;font-size:14px;white-space:nowrap}
+#gsplit{width:14px;flex:none;background:#2a2b2e;touch-action:none;display:flex;align-items:center;justify-content:center}#gsplit::after{content:'';width:4px;height:44px;border-radius:2px;background:#777}
+#gki{width:400px;flex:none;background:#f6f7fb;color:#1c2330;display:flex;flex-direction:column;overflow:hidden;position:relative;border-right:1px solid #d9dde6}
+#gbody.lh #gki{border-right:0;border-left:1px solid #d9dde6}
+#gbody:not(.kio) #gki,#gbody:not(.kio) #gsplit{display:none}
+.kih{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 8px;font-size:17px}
+.kz{border:1px solid #d0d5e0;background:#fff;color:#1e3461;border-radius:10px;height:34px;min-width:42px;font-weight:700;font-size:14px}
+.kchips{display:flex;gap:8px;overflow-x:auto;padding:2px 12px 10px;flex:none;-webkit-overflow-scrolling:touch;scrollbar-width:none}.kchips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid #d0d5e0;background:#fff;color:#1c2330;border-radius:99px;padding:8px 14px;font-size:15px;font-weight:600;white-space:nowrap}
+.chip.sm2{display:inline-block;margin-top:12px;font-size:14px;padding:7px 13px;background:#eef2fb;border-color:#c9d3ea;color:#1e3a8a}
+#kfix{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 10px;max-height:104px;overflow-y:auto;border-top:1px solid #e1e5ee;border-bottom:1px solid #e1e5ee;background:#eef1f8}
+.rchip{border:1px solid #c9d3ea;background:#fff;color:#1e3a8a;border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600}
+.rchip.tk{background:#1e3461;color:#fff;border-color:#1e3461}
+#kpop{position:absolute;left:10px;right:10px;z-index:8;background:#fffdf5;border:1px solid #f1d98a;border-radius:16px;box-shadow:0 12px 34px #0003;overflow-y:auto;padding:0 15px 15px;font-size:var(--kf,16px)}
+.kph{position:sticky;top:0;background:#fffdf5;display:flex;justify-content:space-between;align-items:center;padding:12px 0 8px;gap:8px;font-weight:700;font-size:1.05em}
+#kis{flex:1;overflow-y:auto;padding:4px 14px 16px}
+.bub{border-radius:18px;margin:14px 0;padding:12px 15px;line-height:1.6}
+.bub.u{background:#2b5cd6;color:#fff;width:fit-content;max-width:calc(100% - 40px);margin-left:auto;border-bottom-right-radius:6px;white-space:pre-wrap}
+.bub.a{background:#fff;border:1px solid #e1e5ee;border-bottom-left-radius:6px;box-shadow:0 1px 3px #0000000f}
+.bub .row{margin-top:14px}
+.kempty{color:#6b7385;text-align:center;padding:30px 10px;line-height:1.6}
+.kin{padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:#f6f7fb;border-top:1px solid #e1e5ee}
+.khint{font-size:12.5px;color:#5b6478;margin:0 0 6px 8px}
+.kbar{display:flex;align-items:flex-end;gap:6px;background:#fff;border:1px solid #cfd5e2;border-radius:24px;padding:6px 6px 6px 14px;box-shadow:0 2px 8px #00000012}
+.kbar textarea{flex:1;border:0;outline:0;resize:none;min-height:38px;max-height:150px;padding:8px 2px;font-size:16px;line-height:1.4;background:transparent;border-radius:0}
+.ksend{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:#2b5cd6;color:#fff;font-size:20px;font-weight:700}
+</style></head><body>
+<header><h1>📐 Mathe-Lernumgebung</h1><span>Benutzer:</span><select id="usr"></select></header>
+<nav><button data-v="chat">💬 Aufgabe</button><button data-v="solve">✍️ Lösen</button><button data-v="over">📊 Übersicht</button><button data-v="pru">📅 Prüfungen</button><button data-v="set">⚙️ Einstellungen</button></nav>
+<main>
+<section id="v-chat"><div class="msgs" id="msgs"></div>
+ <div class="box"><div id="prev"></div>
+ <textarea id="inp" placeholder="Aufgabe eintippen oder Foto/Datei anhängen …"></textarea>
+ <div class="row" style="margin-top:8px">
+  <label class="btn g up" style="margin:0">📷 Foto<input type="file" id="cam" accept="image/*" capture="environment"></label>
+  <label class="btn g up" style="margin:0">🖼 Galerie<input type="file" id="gal" accept="image/*"></label>
+  <label class="btn g up" style="margin:0">📁 PDF<input type="file" id="fil" accept="application/pdf,.pdf"></label>
+  <button class="btn" id="snd" style="margin-left:auto">Senden ➤</button></div></div>
+ <div id="go" hidden><button class="btn ok" onclick="V('solve')">✍️ Aufgabe jetzt lösen →</button></div>
+ <div id="openT"></div>
+</section>
+<section id="v-solve" hidden>
+ <div id="gtabs"><button class="gi" onclick="V('chat')" title="Zurück">⌂</button><div class="gtab"><span id="gtt">Aufgabe</span></div><div style="flex:1"></div><span class="gtime" id="gtime"></span><button class="gok" id="bdone" onclick="done()">Fertig</button></div>
+ <div id="gtop">
+  <div><button class="gi" id="bki" onclick="kiToggle()" title="KI-Seitenleiste"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9.5 4v16M5.5 8h2M5.5 11h2M5.5 14h2"/></svg></button></div>
+  <div><button class="gt" data-t="pen"></button><button class="gt" data-t="er"></button><button class="gt" data-t="hl"></button><button class="gt" data-t="ruler"></button><button class="gt" data-t="laser"></button></div>
+  <div><button class="gi" id="bzo">−</button><button class="gi" id="bzr" style="font-size:14px" title="An Breite anpassen">100%</button><button class="gi" id="bzi">＋</button><button class="gi" id="bmh" title="Neue Seite anfügen" style="font-size:15px">📄＋</button><button class="gi" id="bclr" title="Blatt leeren">🗑</button></div>
+ </div>
+ <div id="gbody">
+  <div id="gki"><div class="kih"><b>✨ KI-Tutor</b><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="kz" onclick="kiZoom(-1)" title="Schrift kleiner">A−</button><button class="kz" onclick="kiZoom(1)" title="Schrift größer">A＋</button><button class="x2" onclick="kiToggle(0)">✕</button></div></div>
+   <div class="kchips"><button class="chip" onclick="tip('step',this)">👣 Nächster Schritt</button><button class="chip" onclick="tip('stepx',this)">🧩 Schritt erklären</button><button class="chip" onclick="tip('check',this)">✔️ Bisher richtig?</button><button class="chip" onclick="tip('hint',this)">🔎 Hinweis</button><button class="chip" onclick="tip('erkl',this)">💡 Aufgabe erklären</button><button class="chip" onclick="mmz()">🆘 Mathemagazin</button></div>
+   <div id="kfix"></div>
+   <div id="kpop" hidden></div>
+   <div id="kis"><div id="apl"></div></div>
+   <div class="kin"><div class="khint" id="khint" hidden>✍️ Deine Schrift wird bei jeder Frage automatisch mitgeschickt.</div><div class="kbar"><textarea id="api" rows="1" placeholder="Frag die KI etwas …"></textarea><button class="ksend" onclick="apSend()" title="Senden">↑</button></div></div></div>
+  <div id="gsplit"></div>
+  <div id="gmain"><div id="gund"><button id="bund" title="Rückgängig (oder mit 2 Fingern tippen)">↶</button><button id="bred" title="Wiederholen">↷</button></div><div id="gopt"></div>
+   <div id="cw"><canvas id="cv"></canvas><canvas id="lz"></canvas></div></div>
+ </div>
+</section>
+<section id="v-over" hidden></section>
+<section id="v-pru" hidden></section>
+<section id="v-set" hidden></section>
+</main>
+<div id="toast" hidden></div>
+<script>
+/* ================= Grundlagen ================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dOf=s=>new Date(String(s).length==10?s+'T12:00':s);
+const fmtD=s=>dOf(s).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
+const fmtL=s=>dOf(s).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const dayDiff=(a,b)=>Math.round((dOf(b)-dOf(a))/864e5);
+const addDays=(s,n)=>{const d=dOf(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function toast(t,ms=3200){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,ms)}
+/* ================= Daten ================= */
+let S;try{S=JSON.parse(localStorage.getItem('ml'))}catch(e){}
+S=S||{users:[{id:1,name:'Benutzer 1',tasks:[]}],cur:1};
+const SD={pen:2.8,col:'#1f3a8a',paper:'grid',gs:28,erase:24,laserc:'#ff2d2d',lasers:4,pxcm:52,streng:'normal',stil:'normal',abzug:15,tipab:0,maxstep:0,minp:50,pre:true,kiw:400,ptype:'pen',hlc:'#ffd60a',hlw:18,kio:true,kif:16,finger:false,links:false,ziel:20,nsch:'92,81,67,50,30'};
+const LEG=S.set||{};delete S.set;if(LEG.grid===false)LEG.paper='blank';delete LEG.grid;
+const fixU=u=>{u.klasse=u.klasse||8;u.buch=u.buch||'Lambacher Schweizer Bayern';u.tasks=u.tasks||[];u.pru=u.pru||[];u.lehrplan=u.lehrplan||[];u.stats=u.stats||{days:{}};u.stats.days=u.stats.days||{};u.set=Object.assign({},SD,LEG,u.set);if(u.set.ptype=='marker')u.set.ptype='pen';u.pru.forEach(p=>{p.items=p.items||[];p.min=p.min||30})};
+S.users.forEach(fixU);
+S.prov=S.prov||'openrouter';S.okey=S.okey||'';S.omodel=S.omodel||'openrouter/free';S.key=S.key||'';
+if(!/^gemini/.test(S.model||''))S.model='gemini-3.5-flash-lite';
+if(!S.ver){if(S.model=='gemini-3.6-flash')S.model='gemini-3.5-flash-lite';S.emodel=S.emodel||'gemini-3.6-flash';S.ver=6}
+S.emodel=S.emodel??'gemini-3.6-flash';S.rc=S.rc||{};S.rcn=S.rcn||{};S.pin=S.pin||'';S.usage=S.usage||{d:'',n:0};
+delete S.toc;
+const save=()=>{try{localStorage.setItem('ml',JSON.stringify(S))}catch(e){toast('⚠️ Speicher voll. Bitte unter ⚙️ → Backup exportieren und alte Aufgaben löschen.',6000)}};
+const U=()=>S.users.find(u=>u.id==S.cur)||S.users[0],ST=()=>U().set;
+function note(p){let t=String(ST().nsch||'').split(/[,; ]+/).map(Number).filter(x=>!isNaN(x));if(t.length!=5)t=[92,81,67,50,30];return p>=t[0]?1:p>=t[1]?2:p>=t[2]?3:p>=t[3]?4:p>=t[4]?5:6}
+const ckx=v=>String(v||'').replace(/^\s*Bearer\s+/i,'').replace(/[^\x21-\x7E]/g,'');
+/* ================= KI ================= */
+const LIM='Das Tageslimit der KI ist erreicht. Bei Gemini geht es ab 9 Uhr morgens wieder, bei OpenRouter ab 1 Uhr nachts. Oder unter ⚙️ → KI-Anbieter ein anderes Modell wählen.';
+const FMT='Formatiere gut lesbar: kurze Absätze mit höchstens 2–3 Sätzen und einer LEERZEILE dazwischen. Jede Rechnung bzw. Umformung steht in einer eigenen Zeile. Aufzählungen nur mit "- ". **Fett** für das Wichtigste. Keine Überschriften mit #, keine Tabellen. Höchstens 180 Wörter.';
+const SYS=()=>{const u=U();return 'Du bist ein geduldiger Mathe-Tutor für Schüler am Gymnasium in Bayern, Jahrgangsstufe '+u.klasse+', Schulbuch '+(u.buch||'Lambacher Schweizer Bayern')+' (LehrplanPLUS). Antworte immer auf Deutsch und sprich den Schüler mit „du“ an. Kein LaTeX, keine Dollarzeichen. Schreibe Hochzahlen IMMER mit ^ (z. B. x^2, a^(n+1), 10^(-3)) und tiefgestellte Zeichen IMMER mit _ (z. B. log_2(8), a_1, x_(n+1)). Wurzeln als √(…), Malpunkt als ·, Brüche als a/b. '+({kurz:'Sei sehr kurz.',ausführlich:'Erkläre ausführlich mit Zwischenschritten.'}[u.set.stil]||'Antworte klar und nicht zu lang.')};
+function useCount(){const d=today();if(S.usage.d!=d)S.usage={d,n:0};S.usage.n++}
+async function ai(sys,text,imgs=[],lvl='low',model){useCount();save();return S.prov=='gemini'?aiGem(sys,text,imgs,lvl,model):aiOR(sys,text,imgs)}
+async function aiOR(sys,text,imgs=[]){const key=ckx(S.okey);if(!key)throw new Error('Bitte zuerst unter ⚙️ Einstellungen → KI-Anbieter deinen OpenRouter-Schlüssel eintragen.');
+ const c=[{type:'text',text}];imgs.filter(Boolean).forEach(u=>c.push(/^data:image/.test(u)?{type:'image_url',image_url:{url:u}}:{type:'file',file:{filename:'datei.pdf',file_data:u}}));
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60000);let r,j;
+ try{r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:S.omodel||'openrouter/free',messages:[{role:'system',content:sys},{role:'user',content:c}]}),signal:ac.signal});j=await r.json().catch(()=>({}))}
+ catch(e){throw new Error(e.name=='AbortError'?'Zeitüberschreitung (60 s).':'Keine Verbindung zu OpenRouter ('+e.message+').')}finally{clearTimeout(to)}
+ if(r.status==429)throw new Error(LIM);if(!r.ok)throw new Error(j.error?.message||'Fehler '+r.status);const t=j.choices?.[0]?.message?.content;if(!t)throw new Error('Leere Antwort der KI.');return t}
+async function aiGem(sys,text,imgs=[],lvl='low',model){const key=ckx(S.key);if(!key)throw new Error('Bitte zuerst unter ⚙️ Einstellungen → KI-Anbieter deinen Gemini-Schlüssel eintragen.');
+ const parts=[{text}];imgs.filter(Boolean).forEach(u=>parts.push({inline_data:{mime_type:u.match(/^data:(.*?);/)[1],data:u.split(',')[1]}}));
+ const mk=th=>JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts}],generationConfig:Object.assign({temperature:.3},th?{thinkingConfig:{thinkingLevel:lvl}}:{})});let last='Unbekannter Fehler',lim=0;
+ for(const m of [model,S.model,'gemini-3.5-flash-lite','gemini-3.1-flash-lite'].filter((x,i,l)=>x&&l.indexOf(x)==i)){
+  for(const th of [1,0]){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),50000);let r,j;
+   try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:mk(th),signal:ac.signal});j=await r.json().catch(()=>({}))}
+   catch(e){clearTimeout(to);last=e.name=='AbortError'?'Zeitüberschreitung: '+m+' hat nicht geantwortet.':'Keine Verbindung zu Google ('+e.message+').';break}
+   clearTimeout(to);
+   if(r.ok){const t=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');if(t)return t;last='Leere Antwort der KI'+(j.promptFeedback?.blockReason?' ('+j.promptFeedback.blockReason+')':'');break}
+   last=j.error?.message||'Fehler '+r.status;if(r.status==429){lim=1;break}if(r.status==400&&th&&/think/i.test(last))continue;if([404,500,503].includes(r.status))break;throw new Error(last)}}
+ throw new Error(lim?LIM:last)}
+/* ================= Mathe-Formatierung ================= */
+function tidy(t){return String(t??'').replace(/\r/g,'').replace(/\\\(|\\\)|\\\[|\\\]/g,'').replace(/\$\$?/g,'').replace(/\\left|\\right/g,'')
+ .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'($1)/($2)').replace(/\\sqrt\{([^{}]*)\}/g,'√($1)').replace(/\\text\{([^{}]*)\}/g,'$1')
+ .replace(/\\cdot/g,'·').replace(/\\times/g,'×').replace(/\\div/g,'÷').replace(/\\leq?/g,'≤').replace(/\\geq?/g,'≥').replace(/\\neq/g,'≠').replace(/\\pi/g,'π').replace(/\\(Rightarrow|implies)/g,'⇒').replace(/\\approx/g,'≈').replace(/\\(log|ln|lg|sin|cos|tan)/g,'$1')
+ .replace(/^(\s*)#{1,6}(?=[^\s#])/gm,'$1### ').replace(/\n{3,}/g,'\n\n')}
+/* Hoch- und Tiefstellung: x^2, a^(n+1), e^{x}, log_2(8), a_1, x_(n+1) */
+function mathH(h){for(let k=0;k<2;k++)h=h.replace(/\^\{([^{}]{1,40})\}/g,'<sup>$1</sup>').replace(/\^\(([^()]{1,40})\)/g,'<sup>$1</sup>')
+  .replace(/\^(-?[0-9]+(?:[.,][0-9]+)?|-?[A-Za-zα-ωπ])/g,'<sup>$1</sup>');
+ return h.replace(/_\{([^{}]{1,30})\}/g,'<sub>$1</sub>').replace(/_\(([^()]{1,30})\)/g,'<sub>$1</sub>').replace(/([A-Za-z\)])_([0-9]+|[A-Za-z])(?![A-Za-z0-9])/g,'$1<sub>$2</sub>')}
+const mtx=t=>mathH(esc(tidy(t)));
+function inl(t){return mathH(t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*(?!\s)(.+?)\*(?=[\s).,!?:;]|$)/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>'))}
+const isEq=l=>l.length<90&&/\d/.test(l)&&/=|&lt;|&gt;|≤|≥|≈|⇒/.test(l)&&!/[A-Za-zÄÖÜäöüß]{4,}/.test(l.replace(/<[^>]+>|&[a-z]+;/g,''));
+function md(t){const out=[];let ul=null;const fl=()=>{if(ul){out.push('<'+ul.t+'>'+ul.i.join('')+'</'+ul.t+'>');ul=null}};
+ for(let l of esc(tidy(t)).split('\n')){l=l.replace(/\s+$/,'');if(!l.trim()){fl();continue}if(/^\s*(---+|\*\*\*+)\s*$/.test(l)){fl();continue}let m;
+  if(m=l.match(/^\s*#{1,6}\s+(.*)/)){fl();out.push('<h5>'+inl(m[1].replace(/\*\*/g,''))+'</h5>');continue}
+  if(m=l.match(/^\s*[-*•]\s+(.*)/)){if(!ul||ul.t!='ul'){fl();ul={t:'ul',i:[]}}ul.i.push('<li>'+inl(m[1])+'</li>');continue}
+  if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(!ul||ul.t!='ol'){fl();ul={t:'ol',i:[]}}ul.i.push('<li>'+inl(m[1])+'</li>');continue}
+  if(isEq(l.replace(/\*\*/g,''))){fl();out.push('<div class="eq">'+inl(l.trim())+'</div>');continue}
+  fl();out.push('<p>'+inl(l)+'</p>')}
+ fl();return out.join('')}
+/* ================= Navigation ================= */
+const VS=['chat','solve','over','pru','set'];let pinOK=false;
+function V(n){if(n!='solve')stash();if(n!='set')pinOK=false;document.body.style.overflow=n=='solve'?'hidden':'';VS.forEach(x=>$('#v-'+x).hidden=x!=n);$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==n));
+ if(n=='chat')rChat();if(n=='over')over();if(n=='set')sett();if(n=='pru')pru();
+ if(n=='solve'){const s=ST();$('#gbody').classList.toggle('lh',!!s.links);$('#gki').style.width=(s.kiw||400)+'px';setKf(s.kif||16,0);kiToggle(s.kio!==false,1);showTask();tbRender();optRender();lockUI(!!(cur&&cur.status=='gelöst'));
+  resizeView();if(needFit||!W){if(!W){W=PW;H=PH}Z=fitZ();camX=-(VW-W*Z)/2;camY=-MT;needFit=0;clampCam();updZ();render()}tick()}}
+$$('nav button').forEach(b=>b.onclick=()=>V(b.dataset.v));
+function users(){$('#usr').innerHTML=S.users.map(u=>`<option value="${u.id}" ${u.id==S.cur?'selected':''}>${esc(u.name)} (Kl. ${u.klasse})</option>`).join('')}
+$('#usr').onchange=e=>{stash();S.cur=+e.target.value;save();resetAll();V('chat')};
+let cur=null,chat=[],att=null,glog=[],pfP=null,busy=0,locked=false,lastAct=Date.now(),UE=[];
+function resetAll(){chat=[];cur=null;att=null;glog=[];paperReset();showPrev();$('#go').hidden=true;lockUI(false)}
+function keep(){if(cur&&!U().tasks.includes(cur))U().tasks.unshift(cur)}
+/* ================= Aufgabe (Chat) ================= */
+function fileData(f,max=1400){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=()=>rej(new Error('Datei konnte nicht gelesen werden'));
+ fr.onload=()=>{let raw=fr.result;if(f.type.startsWith('image/')){const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};i.onerror=()=>res(raw);i.src=raw}
+ else{if(/\.pdf$/i.test(f.name))raw=raw.replace(/^data:[^;]*;/,'data:application/pdf;');res(raw)}};fr.readAsDataURL(f)})}
+const isImg=u=>u&&u.startsWith('data:image');
+function showPrev(){$('#prev').innerHTML=att?`<div class="pv">${isImg(att)?`<img src="${att}">`:'<span style="font-size:34px">📄</span>'}<b>✅ Datei geladen</b><button class="x" onclick="att=null;showPrev()">✕</button></div>`:''}
+['cam','gal','fil'].forEach(id=>$('#'+id).addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$('#prev').innerHTML='<div class="pv">⏳ Wird geladen …</div>';
+ try{att=await fileData(f);showPrev()}catch(x){att=null;showPrev();toast('⚠️ '+x.message)}e.target.value=''}));
+function rChat(){$('#msgs').innerHTML=chat.length?chat.map(m=>`<div class="m ${m.r}">${m.img?`<img src="${m.img}">`:''}${m.r=='a'?`<div class="md">${md(m.t)}</div>`:esc(m.t)}</div>`).join(''):'<div class="m a">Hallo! Fotografiere oder tippe deine Mathe-Aufgabe und drücke „Senden“. Danach löst du sie handschriftlich im Tab „Lösen“.</div>';
+ const l=$('#msgs').lastElementChild;if(chat.length&&l)l.scrollIntoView({block:'nearest'});
+ const op=U().tasks.filter(t=>t.status!='gelöst'&&t!==cur).slice(0,4);
+ $('#openT').innerHTML=op.length?`<div class="box"><h3>✍️ Offene Aufgaben</h3>${op.map(t=>`<div class="row" style="justify-content:space-between;border-top:1px solid #eef;padding:8px 0"><span style="flex:1;min-width:200px">${mtx((t.thema?t.thema+': ':'')+t.text.slice(0,90))}…</span><button class="btn s g" onclick="resume(${t.id})">Weiterrechnen →</button></div>`).join('')}</div>`:''}
+$('#snd').onclick=async()=>{const t=$('#inp').value.trim();if(!t&&!att)return toast('Bitte Aufgabe eintippen oder Datei anhängen.');const a0=att;chat.push({r:'u',t:t||'(Datei)',img:isImg(a0)?a0:null});$('#inp').value='';att=null;showPrev();chat.push({r:'a',t:'*… lese Aufgabe …*'});rChat();
+ try{const a=await ai(SYS(),'Hier ist meine Mathe-Aufgabe. Schreibe zuerst die vollständige Aufgabenstellung sauber ab (alle Teilaufgaben, jede Teilaufgabe in einer eigenen Zeile, z. B. „a) …“) und löse NICHT. Danach genau diese drei Zeilen:\nTHEMA: kurzes Thema\nBUCH: Seite und Aufgabennummer im Schulbuch, nur falls erkennbar, sonst leer\nREGELN: alle nötigen Regeln, Sätze und Formeln (nur Namen), getrennt durch Semikolon\n\n'+t,a0?[a0]:[]);
+ const m=k=>{const r=a.match(new RegExp('^\\s*\\**'+k+'\\**\\s*:\\s*(.*)$','im'));return r?r[1].replace(/\*\*/g,'').trim():''},text=a.split(/\n\s*\**THEMA\**\s*:/i)[0].trim();
+ stash();cur={id:Date.now(),text,thema:m('THEMA'),buch:m('BUCH'),regeln:m('REGELN').split(';').map(x=>x.trim()).filter(Boolean),tips:0,steps:0,attempts:0,secs:0,date:new Date().toISOString(),log:[],status:'offen'};keep();save();paperReset();pfP=ST().pre?prefetch(cur):null;
+ chat[chat.length-1].t='✅ **Aufgabe erkannt**'+(cur.thema?' · '+cur.thema:'')+(cur.buch?' · '+cur.buch:'')+'\n\n'+text;lockUI(false);$('#go').hidden=false}
+ catch(e){chat[chat.length-1].t='⚠️ '+e.message}rChat()};
+function resume(id){const t=U().tasks.find(x=>x.id==id);if(!t)return;stash();cur=t;paperReset(t.ph);strokes=(t.ink||[]).map(s=>Object.assign({},s));glog=[];lockUI(t.status=='gelöst');V('solve')}
+function prac(txt,th){stash();cur={id:Date.now(),text:txt,thema:th||'',buch:'',regeln:[],tips:0,steps:0,attempts:0,secs:0,date:new Date().toISOString(),log:[],status:'offen'};keep();save();paperReset();lockUI(false);V('solve');
+ ai(SYS(),'Nenne für diese Aufgabe alle nötigen Regeln, Sätze und Formeln (nur Namen), getrennt durch Semikolon, sonst nichts:\n'+txt,[],'minimal').then(a=>{const t=cur;if(!t)return;t.regeln=a.replace(/\*\*/g,'').replace(/^.*?:/,'').split(/[;\n]/).map(x=>x.replace(/^[-•\s]+/,'').trim()).filter(x=>x&&x.length<60).slice(0,8);save();if(!$('#v-solve').hidden)showTask();if(ST().pre)pfP=prefetch(t)}).catch(()=>{})}
+const pracI=i=>prac(UE[i].x,UE[i].th);
+function taskList(arr,th){return arr.map(x=>{UE.push({x,th});return `<div class="box" style="margin-top:8px"><div class="md">${md(x)}</div><button class="btn ok s" style="margin-top:8px" onclick="pracI(${UE.length-1})">✍️ Lösen</button></div>`}).join('')}
+const splitTasks=a=>{const p=a.split(/\n\s*(?=\**\s*\d{1,2}[.)]\s)/).map(x=>x.trim()).filter(x=>/^\**\s*\d{1,2}[.)]/.test(x));return p.length?p:[a.trim()]};
+/* ================= Regeln ================= */
+const rk=r=>r.toLowerCase().trim();
+async function prefetch(t){const miss=t.regeln.filter(r=>!S.rc[rk(r)]);if(!miss.length)return;
+ try{const a=await ai(SYS(),'Erkläre jede der folgenden Regeln, Sätze oder Formeln allgemein und NICHT auf eine bestimmte Aufgabe bezogen. Pro Regel: 2 bis 3 kurze Sätze, die Formel in einer eigenen Zeile, und ein kleines Beispiel mit Rechnung (jede Rechenzeile in einer eigenen Zeile). Format: Für jede Regel eine Zeile „### Name“, darunter der Text mit Leerzeilen zwischen den Absätzen. Regeln:\n'+miss.join('\n'),[],'minimal');
+  a.split(/^###\s*/m).slice(1).forEach((p,i)=>{const nl=p.indexOf('\n'),nm=(nl<0?p:p.slice(0,nl)).replace(/\*\*/g,'').trim().toLowerCase(),tx=(nl<0?'':p.slice(nl+1)).trim(),m=miss.find(r=>nm.includes(r.toLowerCase())||r.toLowerCase().includes(nm))||miss[i];if(m&&tx){S.rc[rk(m)]=tx;S.rcn[rk(m)]=m}});save()}catch(e){}}
+async function ruleText(r){if(S.rc[rk(r)])return S.rc[rk(r)];const a=await ai(SYS(),'Erkläre allgemein und kurz: „'+r+'“. 2 bis 3 Sätze, die Formel in einer eigenen Zeile, und ein kleines Beispiel mit Rechnung (jede Rechenzeile in einer eigenen Zeile). Absätze durch Leerzeilen trennen.',[],'minimal');S.rc[rk(r)]=a;S.rcn[rk(r)]=r;save();return a}
+/* ================= KI-Leiste ================= */
+let kpk=null;
+function showTask(){const t=cur;$('#gtt').textContent=t?(t.thema||'Aufgabe')+(t.buch?' · '+t.buch:''):'Freies Blatt';
+ $('#kfix').innerHTML=t?`<button class="rchip tk" data-k="task" onclick="kpop('task')">📌 Aufgabe</button>`+t.regeln.map((r,i)=>`<button class="rchip" data-k="r${i}" onclick="kpop('r',${i})">📚 ${mathH(esc(r))}</button>`).join(''):'<span class="sm">Noch keine Aufgabe – sende eine im Tab „Aufgabe“. Du kannst trotzdem frei schreiben und unten Fragen stellen.</span>';
+ kpopClose();$('#khint').hidden=!t;apRender()}
+function kpop(k,i){const key=k=='task'?'task':'r'+i;if(kpk==key)return kpopClose();kpk=key;$$('#kfix .rchip').forEach(b=>b.classList.toggle('sel',b.dataset.k==key));
+ const P=$('#kpop'),f=$('#kfix'),top=f.offsetTop+f.offsetHeight+6;P.style.top=top+'px';P.style.maxHeight=`calc(100% - ${top+96}px)`;P.hidden=false;P.scrollTop=0;
+ const show=(title,body)=>{if(kpk!==key)return;P.innerHTML=`<div class="kph"><span>${title}</span><button class="x2" onclick="kpopClose()">✕</button></div>${body}`};
+ if(k=='task')return show('📌 Aufgabe',`<div class="mtx">${mtx(cur.text)}</div>`);
+ const r=cur.regeln[i],ti='📚 '+mathH(esc(r));if(S.rc[rk(r)])return show(ti,`<div class="md">${md(S.rc[rk(r)])}</div>`);
+ show(ti,'<p><i>… wird geladen …</i></p>');(async()=>{try{if(pfP)await pfP;show(ti,`<div class="md">${md(await ruleText(r))}</div>`)}catch(e){show(ti,'<p>⚠️ '+esc(e.message)+'</p>')}})()}
+function kpopClose(){kpk=null;$('#kpop').hidden=true;$$('#kfix .rchip').forEach(b=>b.classList.remove('sel'))}
+function apRender(){const l=$('#apl'),L=cur?cur.log:glog,la=L.map(m=>!!m.act).lastIndexOf(true),busyT=t=>/^…|^⚠️/.test(t);
+ l.innerHTML=L.map((m,i)=>m.r=='u'?`<div class="bub u">${mtx(m.t)}</div>`:`<div class="bub a md">${busyT(m.t)?`<p><i>${esc(m.t)}</i></p>`:md(m.t)}${m.k=='step'&&!busyT(m.t)?`<button class="chip sm2" onclick="explainStep(${i},this)">🧩 Diesen Schritt erklären</button>`:''}${i==la?(m.act=='next'?'<div class="row"><button class="btn ok" onclick="nextTask()">Nächste Aufgabe →</button></div>':locked?'<div class="row"><button class="btn ok" onclick="retry()">🔁 Mit Erklärung neu lösen</button></div>':''):''}</div>`).join('')||'<div class="kempty">👣 Tippe oben auf <b>Nächster Schritt</b>, wenn du nicht weiterkommst –<br>oder frag unten einfach irgendetwas.</div>';
+ const k=$('#kis');k.scrollTop=k.scrollHeight}
+function apToggle(v){kiToggle(v)}
+function kiToggle(v,ns){const b=$('#gbody'),o=v===undefined?!b.classList.contains('kio'):!!v;b.classList.toggle('kio',o);$('#bki').classList.toggle('on',o);if(!ns&&ST().kio!==o){ST().kio=o;save()}if(o)apRender()}
+function setKf(v,sv=1){ST().kif=Math.round(Math.min(28,Math.max(12,v)));$('#kis').style.fontSize=ST().kif+'px';$('#kpop').style.setProperty('--kf',ST().kif+'px');if(sv)save()}
+function kiZoom(d){setKf((+ST().kif||16)+2*d)}
+async function ask(label,q,imgs,btn,k){lastAct=Date.now();if(cur)keep();const L=cur?cur.log:glog;if(btn)btn.classList.add('sel');L.push({r:'u',t:label});const w={r:'a',t:'… denke nach …'};if(k)w.k=k;L.push(w);kiToggle(1);apRender();
+ try{const hist=L.slice(-10,-2).map(m=>(m.r=='u'?'Schüler: ':'Tutor: ')+m.t).join('\n');
+  w.t=await ai(SYS()+' '+FMT,(cur?'Aufgabe (nur für dich, der Schüler hat sie vor sich liegen):\n'+cur.text+'\n\n':'')+(hist?'Bisheriger Chat:\n'+hist+'\n\n':'')+q,imgs||[])}
+ catch(e){w.t='⚠️ '+e.message}
+ if(btn)btn.classList.remove('sel');save();apRender()}
+function apSend(){const i=$('#api'),t=i.value.trim();if(!t)return;i.value='';i.style.height='';const img=cur&&strokes.length?[png()]:[];
+ ask(t+(img.length?'  ✍️':''),'Frage des Schülers: '+t+'\n'+(img.length?'Das Bild zeigt meine bisherige handschriftliche Lösung – beziehe dich darauf, wenn es zur Frage passt. ':'')+'Beantworte die Frage direkt, auch wenn sie nichts mit der Aufgabe zu tun hat.',img)}
+$('#api').addEventListener('input',e=>{const a=e.target;a.style.height='';a.style.height=Math.min(150,a.scrollHeight)+'px'});
+$('#api').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();apSend()}});
+const TQ={step:'Schau dir meine bisherige handschriftliche Lösung an (Bild, kann leer sein). Sag mir NUR den EINEN nächsten Schritt – so, wie ein Nachhilfelehrer neben mir es kurz sagen würde: eine konkrete Anweisung in einfachen Worten mit den echten Zahlen und Termen aus meiner Aufgabe, höchstens 20 Wörter. Beispiele für den Stil: „Löse jetzt nach x auf: Teile beide Seiten durch 3.“ – „Setze x = 2 in die zweite Gleichung ein.“ – „Multipliziere die Klammer aus: 3 · x und 3 · 4.“ Keine Begründung, keine Einleitung, kein Lob, keine weiteren Schritte. Nur falls in meiner Lösung ein Fehler steht: Sag stattdessen in einem kurzen Satz, wo der Fehler ist und was dort richtig stehen muss.',
+ check:'Schau dir meine bisherige handschriftliche Lösung an (Bild). Stimmt bis hierhin alles? Wenn ja: bestätige es in einem Satz. Wenn nein: nenne genau die ERSTE falsche Stelle und was dort richtig stehen müsste. Verrate NICHT das Endergebnis und rechne nicht weiter.',
+ hint:'Gib einen kleinen Denkanstoß zum Lösungsweg (falls ein Bild dabei ist: passend zu meinem bisherigen Stand), ohne die Lösung zu verraten.',
+ erkl:'Erkläre die Aufgabe allgemein und kurz. Pro Teilaufgabe ein kurzer Absatz: was ist gesucht, welches Verfahren bzw. welche Regel passt. Löse noch nichts.'},
+ LB={step:'👣 Nächster Schritt',check:'✔️ Ist bisher alles richtig?',hint:'🔎 Hinweis',erkl:'💡 Aufgabe erklären'};
+function tip(k,b){if(!cur)return toast('Zuerst eine Aufgabe im Tab „Aufgabe“ senden.');const s=ST();
+ if(k=='stepx'){const L=cur.log;let i=L.length-1;while(i>=0&&(L[i].k!='step'||/^…|^⚠️/.test(L[i].t)))i--;if(i<0)return toast('Tippe zuerst auf „👣 Nächster Schritt“.');return explainStep(i,b)}
+ if(k=='check'&&!strokes.length)return toast('Schreib zuerst etwas aufs Blatt.');
+ if(k=='step'){if(+s.maxstep&&(cur.steps||0)>=+s.maxstep)return toast('Alle '+s.maxstep+' Schritt-Tipps für diese Aufgabe sind verbraucht. Versuch es selbst – du schaffst das!');cur.steps=(cur.steps||0)+1}
+ if(k!='check')cur.tips++;
+ ask(LB[k],TQ[k],k!='erkl'&&strokes.length?[png()]:[],b,k=='step'?'step':'')}
+function explainStep(i,btn){if(!cur)return;const s=cur.log[i].t;cur.tips++;
+ ask('🧩 Diesen Schritt erklären','Ich habe als nächsten Schritt bekommen: „'+s+'“\nErkläre mir GENAU diesen einen Schritt so, dass ich ihn wirklich verstehe:\n- Was mache ich da genau?\n- Warum macht man das an dieser Stelle?\n- Wie rechne ich es konkret mit den Zahlen meiner Aufgabe? Jede Rechenzeile in eine eigene Zeile.\nKurze Absätze mit Leerzeile dazwischen. Rechne nach diesem Schritt NICHT weiter.',strokes.length?[png()]:[],btn)}
+function mmz(){if(!cur)return toast('Zuerst eine Aufgabe senden.');const q='Mathemagazin '+U().buch+' Klasse '+U().klasse+' '+(cur.buch||cur.thema||'');
+ window.open('https://www.google.com/search?q='+encodeURIComponent('site:mathemagazin.de '+q),'_blank')}
+/* ================= Bewertung ================= */
+function lockUI(v){locked=v;const b=$('#bdone');b.disabled=v;b.textContent=v?'✓ Abgegeben':'Fertig'}
+async function done(){if(busy||locked)return;if(!cur)return toast('Zuerst eine Aufgabe im Tab „Aufgabe“ senden.');if(!strokes.length)return toast('Schreibe zuerst deine Lösung aufs Blatt.');
+ busy=1;lockUI(true);const t=cur,s=ST();t.attempts=(t.attempts||0)+1;keep();t.log.forEach(m=>delete m.act);const w={r:'a',t:'… Bewertung läuft, das kann bis zu einer Minute dauern …'};t.log.push({r:'u',t:'✅ Fertig – bitte bewerten'},w);kiToggle(1);apRender();
+ try{const img=png(1400,.85),a=await ai(SYS()+({streng:' Bewerte streng.',mild:' Bewerte wohlwollend.'}[s.streng]||' Bewerte fair wie eine Lehrkraft.'),'Aufgabe:\n'+t.text+'\n\nDas Bild zeigt meine handschriftliche Lösung. Prüfe, ob Rechenweg UND Endergebnis aller Teilaufgaben richtig sind. Antworte AUSSCHLIESSLICH in genau diesem Format, jede Angabe beginnt in einer neuen Zeile:\nRICHTIG: JA oder NEIN\nPUNKTE: (Zahl 0-100, Qualität von Rechenweg und Darstellung)\nGUT: was war gut\nFEHLER: was war falsch oder fehlt\nLOESUNG: bei NEIN eine verständliche Erklärung Schritt für Schritt, bei JA eine kurze Musterlösung. Jeder Rechenschritt in eine eigene Zeile, kurze Absätze.\nTIPP: Hinweis zum Üben',[img],'medium',S.emodel);
+ const g=k=>{const m=a.match(new RegExp(k+'\\**\\s*:\\s*([\\s\\S]*?)(?=\\n\\s*\\**\\s*(?:RICHTIG|PUNKTE|GUT|FEHLER|LOESUNG|LÖSUNG|TIPP)\\s*\\**\\s*:|$)','i'));return m?m[1].replace(/^\*+\s*/,'').trim():''},rm=a.match(/RICHTIG\**\s*:\s*\**\s*(JA|NEIN)/i);if(!rm)throw new Error('Antwort der KI nicht lesbar: '+a.slice(0,300));
+ const ok=rm[1].toUpperCase()=='JA',pn=a.match(/PUNKTE\**\s*:\s*\**\s*(\d+)/i),j={ok,punkte:pn?+pn[1]:100,richtig:g('GUT'),fehler:g('FEHLER'),loesung:g('LOESUNG')||g('LÖSUNG'),tipp:g('TIPP')};
+ t.fb=j;t.sol=png(700,.5);
+ if(ok){t.status='gelöst';t.score=Math.round(Math.max(+s.minp,Math.min(100,j.punkte)-s.abzug*(t.attempts-1)-(+s.tipab||0)*(t.tips||0)));delete t.ink;
+  w.t=`### ✅ Richtig! ${t.score} % · Note ${note(t.score)}\n\n**👍 Gut:** ${j.richtig}\n\n**✅ Musterlösung:**\n${j.loesung}\n\n**💡 Tipp:** ${j.tipp}`;w.act='next'}
+ else{t.status='offen';w.t=`### ❌ Noch nicht richtig\nDafür gibt es noch keine Note. Lies die Erklärung und löse die Aufgabe dann noch einmal.\n\n**❗ Fehler:** ${j.fehler}\n\n**📖 Erklärung:**\n${j.loesung}\n\n**💡 Tipp:** ${j.tipp}`;w.act='retry'}
+ save();toast(ok?'✅ Richtig gelöst!':'❌ Noch nicht richtig – die Erklärung steht in der KI-Leiste')}
+ catch(e){t.attempts--;lockUI(false);w.t='⚠️ '+e.message}finally{busy=0;apRender()}}
+function retry(){snap();strokes=[];redo=[];render();lockUI(false);if(cur){cur.log.forEach(m=>delete m.act);save()}apRender();toast('Löse die Aufgabe noch einmal – die Erklärung steht in der KI-Leiste. (↶ holt deine alte Lösung zurück)')}
+function nextTask(){stash();cur=null;chat=[];$('#go').hidden=true;paperReset();lockUI(false);V('chat')}
+/* ================= Zeichenfläche (Vektor, immer scharf) ================= */
+const cv=$('#cv'),lz=$('#lz'),cw=$('#cw'),PW=900,PH=1273,MT=78,MB=60,MS=24;
+let cx,lx,VW=0,VH=0,dp=1,camX=0,camY=0,Z=1,W=0,H=0,needFit=1,rq=0,strokes=[],hist=[],redo=[],tool='pen',rmode='ruler',menu=false,gang=null,dr=null,raf=0,ltr=[],sdT=0;
+const BB=new WeakMap();
+function paperReset(h){W=PW;H=h||PH;needFit=1;strokes=[];hist=[];redo=[]}
+function stash(){if(cur&&cur.status!='gelöst'&&U().tasks.includes(cur)){cur.ink=strokes.map(s=>{const o={c:s.c,w:s.w,p:s.p};if(s.line)o.line=1;if(s.al)o.al=s.al;return o});cur.ph=H;save()}}
+function dirty(){clearTimeout(sdT);sdT=setTimeout(stash,2000)}
+function resizeView(){const r=cw.getBoundingClientRect();if(!r.width)return;VW=r.width;VH=r.height;dp=Math.min(devicePixelRatio||1,3);
+ [cv,lz].forEach(c=>{c.width=Math.round(VW*dp);c.height=Math.round(VH*dp);c.style.width=VW+'px';c.style.height=VH+'px'});cx=cv.getContext('2d');lx=lz.getContext('2d');clampCam();render()}
+new ResizeObserver(()=>{if(!$('#v-solve').hidden)resizeView()}).observe(cw);
+const fitZ=()=>Math.min(1.6,Math.max(.3,(VW-2*MS)/PW)),clampZ=z=>Math.min(6,Math.max(.3,z));
+function clampCam(){if(!W)return;const cwd=W*Z;if(cwd+2*MS<=VW)camX=-(VW-cwd)/2;else camX=Math.min(cwd-VW+MS,Math.max(-MS,camX));camY=Math.min(Math.max(-MT,H*Z-VH+MB),Math.max(-MT,camY))}
+const updZ=()=>$('#bzr').textContent=Math.round(Z*100)+'%';
+const vt=c=>c.setTransform(dp*Z,0,0,dp*Z,-camX*dp,-camY*dp);
+const rr=()=>{if(!rq)rq=requestAnimationFrame(render)};
+function bb(s){let b=BB.get(s);if(!b){b=[1e9,1e9,-1e9,-1e9];s.p.forEach(p=>{b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1])});const h=s.w;b[0]-=h;b[1]-=h;b[2]+=h;b[3]+=h;BB.set(s,b)}return b}
+function drawS(s,c){c.globalAlpha=s.al||1;c.strokeStyle=s.c;c.lineWidth=s.w;c.lineCap=c.lineJoin='round';c.beginPath();const p=s.p;c.moveTo(p[0][0],p[0][1]);
+ if(s.line)c.lineTo(p[1][0],p[1][1]);else{if(p.length==1)c.lineTo(p[0][0]+.01,p[0][1]);for(let i=1;i<p.length;i++)c.quadraticCurveTo(p[i-1][0],p[i-1][1],(p[i-1][0]+p[i][0])/2,(p[i-1][1]+p[i][1])/2);c.lineTo(p[p.length-1][0],p[p.length-1][1])}
+ c.stroke();c.globalAlpha=1}
+function paper(c,s,x0,y0,x1,y1,lw){if(s.paper=='blank')return;const k=+s.gs||28;
+ if(s.paper=='dots'){c.fillStyle='#aab3c8';const r=Math.max(1.2,lw*1.6);for(let x=Math.ceil(x0/k)*k;x<=x1;x+=k)for(let y=Math.ceil(y0/k)*k;y<=y1;y+=k)c.fillRect(x-r/2,y-r/2,r,r);return}
+ c.strokeStyle='#d5dbe8';c.lineWidth=lw;c.beginPath();for(let y=Math.ceil(y0/k)*k;y<=y1;y+=k){c.moveTo(x0,y);c.lineTo(x1,y)}if(s.paper=='grid')for(let x=Math.ceil(x0/k)*k;x<=x1;x+=k){c.moveTo(x,y0);c.lineTo(x,y1)}c.stroke()}
+function render(){rq=0;if(!cx||!W)return;const s=ST();cx.setTransform(dp,0,0,dp,0,0);cx.fillStyle='#1c1c1e';cx.fillRect(0,0,VW,VH);
+ cx.save();cx.shadowColor='rgba(0,0,0,.6)';cx.shadowBlur=22*dp;cx.shadowOffsetY=4*dp;vt(cx);cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.restore();vt(cx);
+ const x0=Math.max(0,camX/Z),y0=Math.max(0,camY/Z),x1=Math.min(W,(camX+VW)/Z),y1=Math.min(H,(camY+VH)/Z);
+ paper(cx,s,x0,y0,x1,y1,1/Z);
+ for(let y=PH;y<H;y+=PH){cx.save();cx.setLineDash([10/Z,8/Z]);cx.strokeStyle='#8f9ab0';cx.lineWidth=1.5/Z;cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();cx.restore();cx.fillStyle='#8f9ab0';cx.font=(13/Z)+'px -apple-system,sans-serif';cx.fillText('Seite '+(Math.round(y/PH)+1),W-80/Z,y+18/Z)}
+ strokes.forEach(st=>{const b=bb(st);if(b[2]<x0||b[0]>x1||b[3]<y0||b[1]>y1)return;drawS(st,cx)})}
+function zoomAt(nz,sx,sy){const px=(sx+camX)/Z,py=(sy+camY)/Z;Z=clampZ(nz);camX=px*Z-sx;camY=py*Z-sy;clampCam();updZ();rr()}
+function png(max=1100,q=.8,ink=strokes){let mx=0,my=0;ink.forEach(s=>s.p.forEach(p=>{mx=Math.max(mx,p[0]);my=Math.max(my,p[1])}));
+ const sw=Math.min(W||PW,mx+40),sh=Math.min(H||PH,my+40),k=Math.min(2,max/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.setTransform(k,0,0,k,0,0);ink.forEach(s=>drawS(s,g));return c.toDataURL('image/jpeg',q)}
+/* Werkzeuge */
+const SV='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
+const ICON={pen:SV+'<path d="M4 20l1-4L16.5 4.5a2 2 0 012.8 0l.2.2a2 2 0 010 2.8L8 19z"/><path d="M13.5 7.5l3 3"/></svg>',er:SV+'<path d="M5.5 15.5L14 7l4.5 4.5L11 19H8z"/><path d="M12 19h8"/></svg>',hl:SV+'<path d="M9 15l-3 3h5l1-1"/><path d="M9 15l7.5-10.5 3.5 3.5L12 15.5z"/><path d="M4 21h16"/></svg>',ruler:SV+'<rect x="2.5" y="9" width="19" height="7" rx="1.5" transform="rotate(-30 12 12.5)"/><path d="M7 14.5l1-.6M10 12.8l1-.6M13 11l1-.6"/></svg>',geo:SV+'<path d="M3.5 19.5v-14l17 14z"/><path d="M3.5 14.5l5 5"/></svg>',laser:SV+'<path d="M4.5 19.5L14 10"/><path d="M16 3.5v3M14.5 5h3M19.5 9v2M18.5 10h2M9 4v2M8 5h2"/></svg>'};
+const PT=[['pen',ICON.pen],['fountain',SV+'<path d="M12 3l5 7-5 11-5-11z"/><circle cx="12" cy="11" r="1.2"/></svg>']];
+const COL=['#1f3a8a','#e0443e','#1c1c1e','#e8883a','#3b7d3a','#9a9a9a'],LC=['#ff2d2d','#22c55e','#3b82f6','#f59e0b'],HC=['#ffd60a','#7ee787','#ff8fc7','#7cc4ff'];
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'};
+function tbRender(){$$('.gt').forEach(b=>{const t=b.dataset.t,r=t=='ruler';b.innerHTML=r?ICON[tool=='geo'?'geo':'ruler']:ICON[t];b.classList.toggle('on',r?(tool=='ruler'||tool=='geo'):tool==t)})}
+function setTool(t){if(t=='ruler'){if(tool=='ruler'||tool=='geo')menu=!menu;else{tool=rmode;menu=false}}else{tool=t;menu=false}optRender();tbRender()}
+function pickR(m){rmode=m;tool=m;menu=false;optRender();tbRender()}
+function sset(k,v){ST()[k]=v;save();optRender()}
+function optRender(){const o=$('#gopt'),s=ST();let h='';
+ if(tool=='pen')h=PT.map(x=>`<button class="gw pt ${s.ptype==x[0]?'on':''}" onclick="sset('ptype','${x[0]}')">${x[1]}</button>`).join('')+'<span class="gsep"></span>'+[1.6,2.8,5].map(w=>`<button class="gw ${+s.pen==w?'on':''}" onclick="sset('pen',${w})"><i style="height:${w+1}px"></i></button>`).join('')+'<span class="gsep"></span>'+COL.map(c=>`<button class="gc ${s.col==c?'on':''}" style="background:${c}" onclick="sset('col','${c}')"></button>`).join('')+`<label class="gc cc" style="margin:0"><input type="color" value="${s.col}" onchange="sset('col',this.value)"></label>`;
+ else if(tool=='hl')h=[12,18,26].map(w=>`<button class="gw ${+s.hlw==w?'on':''}" onclick="sset('hlw',${w})"><i style="height:${Math.round(w/3)}px;opacity:.75"></i></button>`).join('')+'<span class="gsep"></span>'+HC.map(c=>`<button class="gc ${s.hlc==c?'on':''}" style="background:${c}" onclick="sset('hlc','${c}')"></button>`).join('');
+ else if(tool=='er')h=[14,24,40].map(w=>`<button class="gw ${+s.erase==w?'on':''}" onclick="sset('erase',${w})"><i style="width:${w/2+4}px;height:${w/2+4}px;border-radius:50%"></i></button>`).join('')+'<span class="gh">Ganze Striche radieren</span>';
+ else if(tool=='laser')h=LC.map(c=>`<button class="gc ${s.laserc==c?'on':''}" style="background:${c}" onclick="sset('laserc','${c}')"></button>`).join('');
+ else if(menu)h=`<button class="gm ${tool=='ruler'?'on':''}" onclick="pickR('ruler')">📏 Lineal</button><button class="gm ${tool=='geo'?'on':''}" onclick="pickR('geo')">📐 Geodreieck</button>`;
+ else if(tool=='geo')h=`<span class="gh">📐 Geodreieck</span><label class="gm">Winkel <input type="number" min="0" max="359" placeholder="frei" value="${gang??''}" oninput="gang=this.value===''?null:((+this.value%360)+360)%360" style="width:72px"> °</label>`;
+ else h='<span class="gh">📏 Lineal · rastet bei 0°/45°/90° ein · nochmal tippen: Geodreieck</span>';
+ o.innerHTML=h}
+$$('.gt').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
+function snap(){hist.push(strokes.slice());if(hist.length>80)hist.shift()}
+function undo(){if(!hist.length)return;redo.push(strokes);strokes=hist.pop();render();dirty()}
+function redoF(){if(!redo.length)return;hist.push(strokes);strokes=redo.pop();render();dirty()}
+$('#bund').onclick=undo;$('#bred').onclick=redoF;
+$('#bclr').onclick=function(){if(!this.a){this.a=1;this.textContent='Sicher?';setTimeout(()=>{this.a=0;this.textContent='🗑'},3000)}else{this.a=0;this.textContent='🗑';snap();strokes=[];redo=[];render();dirty();toast('Blatt geleert – mit ↶ zurückholen')}};
+$('#bmh').onclick=()=>{H+=PH;camY=(H-PH)*Z-MT;clampCam();render();dirty();toast('Neue Seite angefügt')};
+$('#bzo').onclick=()=>zoomAt(Z/1.25,VW/2,VH/2);$('#bzi').onclick=()=>zoomAt(Z*1.25,VW/2,VH/2);$('#bzr').onclick=()=>zoomAt(fitZ(),VW/2,VH/2);
+/* Zeichnen */
+function lzClear(){lx.setTransform(1,0,0,1,0,0);lx.clearRect(0,0,lz.width,lz.height)}
+function lzDraw(a){lzClear();const s=ST(),n=ltr.length;if(!n)return;vt(lx);lx.lineCap='round';const ls=+s.lasers/Z;
+ for(let i=1;i<n;i++){lx.strokeStyle=hexA(s.laserc,a*i/n*.5);lx.lineWidth=ls*(.4+.6*i/n);lx.beginPath();lx.moveTo(ltr[i-1][0],ltr[i-1][1]);lx.lineTo(ltr[i][0],ltr[i][1]);lx.stroke()}
+ const p=ltr[n-1];lx.fillStyle=hexA(s.laserc,a*.25);lx.beginPath();lx.arc(p[0],p[1],ls*2,0,6.3);lx.fill();lx.fillStyle=hexA(s.laserc,a);lx.beginPath();lx.arc(p[0],p[1],ls*.7,0,6.3);lx.fill()}
+function lzFade(){const t0=performance.now(),f=()=>{if(dr)return;const k=1-(performance.now()-t0)/350;if(k<=0){lzClear();ltr=[];return}lzDraw(k);requestAnimationFrame(f)};requestAnimationFrame(f)}
+function lineEnd(a,p){const dx=p[0]-a[0],dy=p[1]-a[1],c=+ST().pxcm||52;
+ if(tool=='geo'){const deg=gang!=null?gang:((Math.round(-Math.atan2(dy,dx)*180/Math.PI)%360)+360)%360,r=deg*Math.PI/180,ux=Math.cos(r),uy=-Math.sin(r),l=dx*ux+dy*uy;return{q:[a[0]+l*ux,a[1]+l*uy],lab:deg+'° · '+(Math.abs(l)/c).toFixed(1).replace('.',',')+' cm'}}
+ let ang=Math.atan2(dy,dx),L=Math.hypot(dx,dy);const sn=Math.round(ang/(Math.PI/4))*(Math.PI/4);if(Math.abs(ang-sn)<.05)ang=sn;
+ return{q:[a[0]+L*Math.cos(ang),a[1]+L*Math.sin(ang)],lab:(L/c).toFixed(1).replace('.',',')+' cm'}}
+function lzLine(a,q,lab){lzClear();vt(lx);lx.strokeStyle=dr.c;lx.lineWidth=dr.w;lx.lineCap='round';lx.beginPath();lx.moveTo(a[0],a[1]);lx.lineTo(q[0],q[1]);lx.stroke();
+ lx.setTransform(dp,0,0,dp,0,0);const sx=q[0]*Z-camX,sy=q[1]*Z-camY;lx.font='600 15px -apple-system,sans-serif';const tw=lx.measureText(lab).width+14,x=sx+12,y=sy-32;lx.fillStyle='#1f2937';lx.fillRect(x,y,tw,24);lx.fillStyle='#fff';lx.fillText(lab,x+7,y+17)}
+function segD(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+function near(s,p,R){const a=s.p,r=R+s.w/2;if(a.length==1)return Math.hypot(a[0][0]-p[0],a[0][1]-p[1])<r;for(let i=1;i<a.length;i++)if(segD(p,a[i-1],a[i])<r)return true;return false}
+function erase(p){const R=+ST().erase*.5/Z,b=[p[0]-R,p[1]-R,p[0]+R,p[1]+R],n=strokes.length;strokes=strokes.filter(s=>{const q=bb(s);if(q[2]<b[0]||q[0]>b[2]||q[3]<b[1]||q[1]>b[3])return true;return !near(s,p,R)});if(strokes.length!=n){dr.hit=1;render()}
+ lzClear();vt(lx);lx.strokeStyle='#666';lx.lineWidth=1.2/Z;lx.beginPath();lx.arc(p[0],p[1],R,0,6.3);lx.stroke()}
+function begin(p){const s=ST();lz.style.opacity=1;
+ if(tool=='laser'){dr={laser:1};ltr=[p];lzDraw(1);return}
+ if(tool=='er'){snap();dr={er:1,hit:0};erase(p);return}
+ if(tool=='ruler'||tool=='geo'){dr={c:s.col,w:+s.pen,line:1,p:[p,p],a:p};return}
+ const mk=tool=='hl';dr={c:mk?s.hlc:s.col,w:mk?+s.hlw:+s.pen*(s.ptype=='fountain'?1.5:1),p:[p],q:[]};
+ if(mk){dr.mk=1;dr.al=.35;lz.style.opacity=.35;lzClear()}else{vt(cx);cx.fillStyle=dr.c;cx.beginPath();cx.arc(p[0],p[1],dr.w/2,0,6.3);cx.fill()}}
+function flush(){raf=0;if(!dr||!dr.q||!dr.q.length)return;
+ if(dr.mk){dr.q.forEach(p=>dr.p.push(p));dr.q=[];lzClear();vt(lx);drawS({c:dr.c,w:dr.w,p:dr.p},lx);return}
+ vt(cx);cx.strokeStyle=dr.c;cx.lineWidth=dr.w;cx.lineCap=cx.lineJoin='round';cx.beginPath();const a=dr.m||dr.p[dr.p.length-1];cx.moveTo(a[0],a[1]);
+ for(const p of dr.q){const q=dr.p[dr.p.length-1],m=[(q[0]+p[0])/2,(q[1]+p[1])/2];dr.p.push(p);cx.quadraticCurveTo(q[0],q[1],m[0],m[1]);dr.m=m}dr.q=[];cx.stroke()}
+function move(p){if(!dr)return;
+ if(dr.laser){ltr.push(p);if(ltr.length>14)ltr.shift();lzDraw(1);return}
+ if(dr.er){erase(p);return}
+ if(dr.line){const r=lineEnd(dr.a,p);dr.p[1]=r.q;lzLine(dr.a,r.q,r.lab);return}
+ const l=dr.q.length?dr.q[dr.q.length-1]:dr.p[dr.p.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<.35/Z)return;
+ dr.q.push(p);if(!raf)raf=requestAnimationFrame(flush)}
+function end(){if(!dr)return;let st=null;
+ if(dr.laser){dr=null;lzFade();return}
+ if(dr.er){if(!dr.hit)hist.pop();else{redo=[];dirty()}lzClear();dr=null;return}
+ if(dr.q){flush();if(dr.mk){lzClear();lz.style.opacity=1}st={c:dr.c,w:dr.w,p:dr.p};if(dr.al)st.al=dr.al}
+ else if(dr.line){lzClear();if(Math.hypot(dr.p[1][0]-dr.p[0][0],dr.p[1][1]-dr.p[0][1])>4/Z)st={c:dr.c,w:dr.w,p:dr.p,line:1}}
+ dr=null;if(st){snap();strokes.push(st);redo=[];vt(cx);drawS(st,cx);dirty()}else render()}
+function cancelDraw(){if(dr&&!dr.er&&!dr.laser){dr=null;lzClear();render()}else if(dr&&dr.er){end()}}
+/* Eingabe: Stift/Maus schreibt, Finger scrollt & zoomt (2 Finger tippen = Rückgängig) */
+const ptrs=new Map();let penId=null,fId=null,pan=null,pinch=null,lastPen=0,rc=null,mom=0;
+const cap=id=>{try{cv.setPointerCapture(id)}catch(e){}};
+const pt=e=>[+((e.clientX-rc.left+camX)/Z).toFixed(1),+((e.clientY-rc.top+camY)/Z).toFixed(1)];
+function stopMom(){if(mom)cancelAnimationFrame(mom);mom=0}
+function startPinch(){const [a,b]=[...ptrs.values()];const r=cv.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:Z,px:(mx+camX)/Z,py:(my+camY)/Z,t0:performance.now(),mx,my,moved:0,zoomed:0};pan=null}
+function doPinch(){const [a,b]=[...ptrs.values()];const r=cv.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top,d=Math.hypot(a.x-b.x,a.y-b.y);const nz=clampZ(pinch.z*d/pinch.d);
+ if(Math.abs(nz/pinch.z-1)>.04)pinch.zoomed=1;pinch.moved=Math.max(pinch.moved,Math.hypot(mx-pinch.mx,my-pinch.my));Z=nz;camX=pinch.px*Z-mx;camY=pinch.py*Z-my;clampCam();updZ();rr()}
+function startPan(q){pan={x:q.x,y:q.y,cx:camX,cy:camY,vx:0,vy:0,lt:performance.now(),lx:q.x,ly:q.y}}
+cv.addEventListener('pointerdown',e=>{lastAct=Date.now();rc=cv.getBoundingClientRect();
+ if(e.pointerType=='touch'){if(penId!=null||Date.now()-lastPen<500)return;cap(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});stopMom();
+  if(ptrs.size==2){if(fId!=null){cancelDraw();fId=null}startPinch()}
+  else if(ptrs.size==1){if(ST().finger&&!locked){fId=e.pointerId;begin(pt(e))}else startPan(ptrs.get(e.pointerId))}
+  return}
+ if(e.button>0)return;if(locked){toast('Bereits abgegeben. Für einen neuen Versuch: „Mit Erklärung neu lösen“.');return}
+ cap(e.pointerId);penId=e.pointerId;lastPen=Date.now();ptrs.clear();pan=pinch=null;stopMom();begin(pt(e))});
+cv.addEventListener('pointermove',e=>{
+ if(e.pointerId===penId||e.pointerId===fId){if(e.pointerId===penId)lastPen=Date.now();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[];(ev.length?ev:[e]).forEach(v=>move(pt(v)));if(e.pointerId===fId){const q=ptrs.get(e.pointerId);if(q){q.x=e.clientX;q.y=e.clientY}}return}
+ const q=ptrs.get(e.pointerId);if(!q)return;q.x=e.clientX;q.y=e.clientY;
+ if(pinch&&ptrs.size>=2)doPinch();
+ else if(pan&&ptrs.size==1){const t=performance.now(),dt=Math.max(1,t-pan.lt);pan.vx=.8*((pan.lx-q.x)/dt)+.2*pan.vx;pan.vy=.8*((pan.ly-q.y)/dt)+.2*pan.vy;pan.lt=t;pan.lx=q.x;pan.ly=q.y;camX=pan.cx-(q.x-pan.x);camY=pan.cy-(q.y-pan.y);clampCam();rr()}});
+function pUp(e){if(e.pointerId===penId){end();penId=null;lastPen=Date.now();return}
+ if(e.pointerId===fId){end();fId=null}
+ if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
+ if(pinch){if(ptrs.size<2){if(performance.now()-pinch.t0<280&&pinch.moved<14&&!pinch.zoomed&&!locked){undo();toast('↶ Rückgängig',1200)}pinch=null;if(ptrs.size==1)startPan([...ptrs.values()][0])}return}
+ if(pan&&!ptrs.size){let vx=pan.vx*16,vy=pan.vy*16;pan=null;if(Math.hypot(vx,vy)<1.5)return;const f=()=>{vx*=.94;vy*=.94;camX+=vx;camY+=vy;clampCam();render();mom=Math.hypot(vx,vy)>.4?requestAnimationFrame(f):0};mom=requestAnimationFrame(f)}}
+cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',pUp);
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();if(e.ctrlKey||e.metaKey)zoomAt(Z*Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top);else{camX+=e.deltaX;camY+=e.deltaY;clampCam();rr()}},{passive:false});
+['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>{if(!$('#v-solve').hidden)e.preventDefault()}));
+document.addEventListener('keydown',e=>{if($('#v-solve').hidden||/TEXTAREA|INPUT/.test(document.activeElement.tagName))return;if((e.metaKey||e.ctrlKey)&&e.key=='z'){e.preventDefault();e.shiftKey?redoF():undo()}});
+/* KI-Leiste: Breite ziehen, Text zoomen */
+const sp=$('#gsplit');sp.addEventListener('pointerdown',e=>{sp.setPointerCapture(e.pointerId);sp.dataset.d=1});
+sp.addEventListener('pointermove',e=>{if(!sp.dataset.d)return;const lh=$('#gbody').classList.contains('lh'),w=lh?innerWidth-e.clientX-7:e.clientX-7;$('#gki').style.width=Math.min(innerWidth*.7,Math.max(260,w))+'px'});
+sp.addEventListener('pointerup',()=>{if(sp.dataset.d){delete sp.dataset.d;ST().kiw=parseInt($('#gki').style.width);save()}});
+const kis=$('#kis');let kp=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+kis.addEventListener('touchstart',e=>{if(e.touches.length==2){kp={d:dist(e.touches),f:+ST().kif||16};e.preventDefault()}},{passive:false});
+kis.addEventListener('touchmove',e=>{if(kp&&e.touches.length==2){e.preventDefault();setKf(kp.f*dist(e.touches)/kp.d,0)}},{passive:false});
+kis.addEventListener('touchend',e=>{if(kp&&e.touches.length<2){kp=null;save()}});
+/* Lernzeit */
+let tk=0;function tick(){const m=cur?Math.round((cur.secs||0)/60):0;$('#gtime').textContent=cur?'⏱ '+m+' min':''}
+setInterval(()=>{if($('#v-solve').hidden||document.hidden||Date.now()-lastAct>180000)return;const u=U(),d=today(),g=(+u.set.ziel||0)*60,before=u.stats.days[d]||0;u.stats.days[d]=before+15;if(cur)cur.secs=(cur.secs||0)+15;if(g&&before<g&&before+15>=g)toast('🎉 Tagesziel von '+u.set.ziel+' Minuten erreicht – stark!',5000);tick();if(++tk%4==0)save()},15000);
+/* ================= Übersicht ================= */
+let ot='a',fq='';
+function streak(u){let n=0,d=today();if(!(u.stats.days[d]>=60))d=addDays(d,-1);while(u.stats.days[d]>=60){n++;d=addDays(d,-1)}return n}
+function over(){const u=U(),t=u.tasks,sc=t.filter(x=>x.score!=null),avg=sc.length?Math.round(sc.reduce((a,x)=>a+x.score,0)/sc.length):0,mins=Math.round((u.stats.days[today()]||0)/60),goal=+u.set.ziel||0;
+ const days=[...Array(7)].map((_,i)=>addDays(today(),i-6)),mx=Math.max(goal,...days.map(d=>(u.stats.days[d]||0)/60),1);
+ const tb=(k,l)=>`<button class="btn ${ot==k?'':'g'}" onclick="ot='${k}';over()">${l}</button>`;
+ $('#v-over').innerHTML=`<div class="box"><h3>📊 ${esc(u.name)} · Klasse ${u.klasse}</h3>${sc.length?`<div class="sc">Note ${note(avg)} <span class="pill">Ø ${avg} %</span></div>`:'<div class="sm">Noch keine Note – sie entsteht, sobald eine Aufgabe richtig gelöst ist.</div>'}
+ <div class="stat"><div><span class="sm">Gelöst</span><b>${sc.length}</b></div><div><span class="sm">Offen</span><b>${t.length-sc.length}</b></div><div><span class="sm">Heute gelernt</span><b>${mins}${goal?' / '+goal:''} min</b></div><div><span class="sm">Lern-Serie</span><b>🔥 ${streak(u)} Tage</b></div></div>
+ ${goal?`<div class="pbar"><i style="width:${Math.min(100,mins/goal*100)}%"></i></div>`:''}
+ <div class="wk">${days.map(d=>{const m=(u.stats.days[d]||0)/60;return `<div class="${goal&&m>=goal?'ok':''}"><i style="height:${Math.round(m/mx*58)}px"></i>${dOf(d).toLocaleDateString('de-DE',{weekday:'short'})}</div>`}).join('')}</div></div>
+ <div class="tabs">${tb('a','✅ Aufgaben')}${tb('f','❗ Fehlerheft')}${tb('s','📚 Formelsammlung')}${tb('w','🧠 Auswertung & Üben')}</div><div id="ovc"></div>`;
+ const c=$('#ovc');
+ if(ot=='a')c.innerHTML=t.map(taskHtml).join('')||'<div class="box">Noch keine Aufgaben.</div>';
+ if(ot=='f'){const f=t.filter(x=>(x.attempts||0)>1||(x.fb&&!x.fb.ok));c.innerHTML=f.length?'<div class="sm" style="margin-bottom:8px">Aufgaben, bei denen etwas schiefging. Übe sie mit einer ähnlichen Aufgabe noch einmal.</div>'+f.map(x=>`<div class="box"><div class="row" style="justify-content:space-between"><b>${esc(x.thema||'Aufgabe')}</b>${x.status=='gelöst'?'<span class="pill gr">inzwischen gelöst</span>':'<span class="pill rd">offen</span>'}</div><div class="mtx" style="margin:8px 0">${mtx(x.text)}</div>${x.fb&&x.fb.fehler?`<div class="tip md"><b>❗ Fehler:</b> ${md(x.fb.fehler)}</div>`:''}<div class="row" style="margin-top:10px"><button class="btn ok s" onclick="sim(${x.id},this)">🔁 Ähnliche Aufgabe üben</button>${x.status!='gelöst'?`<button class="btn g s" onclick="resume(${x.id})">✍️ Weiterrechnen</button>`:''}</div></div>`).join(''):'<div class="box">🎉 Noch keine Fehler gesammelt.</div>'}
+ if(ot=='s'){c.innerHTML=`<div class="box"><div class="row"><input class="f" id="fqs" placeholder="🔍 Regel suchen oder neue nachschlagen …" value="${esc(fq)}" style="flex:1;min-width:200px"><button class="btn s" onclick="lookUp()">Nachschlagen</button></div></div><div id="fsl"></div>`;$('#fqs').oninput=e=>{fq=e.target.value;fsl()};fsl()}
+ if(ot=='w')c.innerHTML=ausHtml(t)}
+function fsl(){const q=fq.toLowerCase().trim(),k=Object.keys(S.rc).filter(x=>!q||x.includes(q)||(S.rc[x]||'').toLowerCase().includes(q)).sort((a,b)=>(S.rcn[a]||a).localeCompare(S.rcn[b]||b,'de'));
+ $('#fsl').innerHTML=k.length?k.map(x=>`<details class="box"><summary>📚 ${mathH(esc(S.rcn[x]||x))}</summary><div class="md" style="margin-top:8px">${md(S.rc[x])}</div></details>`).join(''):'<div class="box sm">Noch keine Regeln gesammelt. Sie kommen automatisch dazu, sobald du Aufgaben rechnest – oder schlag oben eine nach.</div>'}
+async function lookUp(){const r=$('#fqs').value.trim();if(!r)return toast('Bitte eine Regel oder Formel eintippen.');toast('Wird nachgeschlagen …');try{await ruleText(r);fq=r;fsl()}catch(e){toast('⚠️ '+e.message)}}
+async function sim(id,b){const t=U().tasks.find(x=>x.id==id);b.disabled=true;b.textContent='… erstelle …';try{const a=await ai(SYS(),'Erstelle EINE neue Aufgabe, die dieser sehr ähnlich ist (gleicher Aufgabentyp, gleiche Schwierigkeit, andere Zahlen):\n'+t.text+'\n\nNur die Aufgabenstellung, ohne Lösung, ohne Einleitung.');prac(a.trim(),t.thema)}catch(e){toast('⚠️ '+e.message);b.disabled=false;b.textContent='🔁 Ähnliche Aufgabe üben'}}
+function delTask(id,b){if(!b.a){b.a=1;b.textContent='Wirklich?';setTimeout(()=>{if(b.isConnected){b.a=0;b.textContent='🗑'}},3000);return}U().tasks=U().tasks.filter(x=>x.id!=id);if(cur&&cur.id==id)cur=null;save();over()}
+function taskHtml(x){return `<details class="box"><summary>${new Date(x.date).toLocaleDateString('de-DE')} · ${x.score!=null?`<span class="pill gr">${x.score} % · Note ${note(x.score)}</span>`:'<span class="pill">offen</span>'} · ${mtx((x.thema?x.thema+': ':'')+x.text.slice(0,50))}…</summary>
+ <div class="mtx" style="margin:10px 0">${mtx(x.text)}</div>${x.sol?`<p><b>Meine Lösung:</b><br><img src="${x.sol}" style="max-width:100%;border:1px solid #dde;border-radius:10px"></p>`:''}
+ ${x.fb?`<div class="md">${md('**👍 Gut:** '+x.fb.richtig+'\n\n**❗ Fehler:** '+x.fb.fehler+'\n\n**✅ Lösung:**\n'+x.fb.loesung+'\n\n**💡 Tipp:** '+x.fb.tipp)}</div>`:''}
+ <details style="margin-top:8px"><summary>💬 KI-Verlauf</summary>${(x.log||[]).map(m=>`<div class="bub ${m.r} ${m.r=='a'?'md':''}">${m.r=='a'?md(m.t):mtx(m.t)}</div>`).join('')||'Kein Verlauf.'}</details>
+ <div class="row" style="justify-content:space-between;margin-top:8px"><small class="sm">Thema: ${esc(x.thema||'–')} · Versuche: ${x.attempts||0} · Tipps: ${x.tips||0} · ⏱ ${Math.round((x.secs||0)/60)} min</small><span class="row">${x.status!='gelöst'?`<button class="btn s" onclick="resume(${x.id})">✍️ Weiterrechnen</button>`:''}<button class="btn s g" onclick="delTask(${x.id},this)">🗑</button></span></div></details>`}
+function ausHtml(t){const m={};t.forEach(x=>{const k=x.thema||'Ohne Thema';m[k]=m[k]||{n:0,s:0,c:0};m[k].n++;if(x.score!=null){m[k].s+=x.score;m[k].c++}});const ks=Object.keys(m);
+ return `<div class="box"><h3>Themen</h3>${ks.length?ks.map(k=>`<div class="row" style="justify-content:space-between;margin-bottom:6px"><span>${esc(k)}</span><span class="pill">${m[k].c?Math.round(m[k].s/m[k].c)+' %':'offen'} · ${m[k].n} Aufg.</span></div>`).join(''):'Noch keine Daten.'}<br><button class="btn" onclick="auswert(this)">🧠 KI-Auswertung</button><div id="ausw"></div></div>
+ <div class="box"><h3>Übungsaufgaben</h3><label>Thema</label><input class="f" id="ut" list="utl" value="${esc(ks[0]||'')}" placeholder="Thema"><datalist id="utl">${ks.concat(U().lehrplan.flatMap(k=>k.s)).map(k=>`<option value="${esc(k)}">`).join('')}</datalist><label>Schwierigkeit</label><select id="us" class="f"><option>leicht</option><option selected>mittel</option><option>schwer</option></select><label>Anzahl</label><select id="un2" class="f"><option>1</option><option>2</option><option selected>3</option><option>5</option></select><br><br><button class="btn ok" onclick="uebg(this)">✨ Aufgaben erstellen</button><div id="ueb"></div></div>`}
+async function auswert(b){const o=$('#ausw'),t=U().tasks.map(x=>`${x.thema||'?'}: ${x.score!=null?x.score+'%':'offen'}, Versuche ${x.attempts||0}, Tipps ${x.tips||0}`).join('\n');if(!t)return toast('Noch keine Aufgaben.');o.innerHTML='<div class="tip"><i>… analysiere …</i></div>';
+ try{const a=await ai(SYS()+' '+FMT,'Hier die Ergebnisse des Schülers:\n'+t+'\n\nWelche Themen sitzen, welche sollte er verbessern? Gib kurz: Stärken, Verbesserungsbedarf, konkrete Empfehlung.');o.innerHTML=`<div class="tip md">${md(a)}</div>`}catch(e){o.innerHTML=`<div class="tip">⚠️ ${esc(e.message)}</div>`}}
+async function genTasks(th,sw,n){const a=await ai(SYS(),`Erstelle ${n} neue Übungsaufgabe${n>1?'n':''} zum Thema „${th}“ für Jahrgangsstufe ${U().klasse}, Schwierigkeit ${sw}, im Stil des Schulbuchs ${U().buch}. Nummeriere 1., 2., 3. …, jede in einem eigenen Absatz, ohne Lösung, ohne Einleitung.`);return splitTasks(a)}
+async function uebg(b){const th=$('#ut').value.trim(),o=$('#ueb');if(!th)return toast('Bitte ein Thema eintragen.');o.innerHTML='<div class="tip"><i>… erstelle Aufgaben …</i></div>';
+ try{o.innerHTML=taskList(await genTasks(th,$('#us').value,+$('#un2').value),th)}catch(e){o.innerHTML=`<div class="tip">⚠️ ${esc(e.message)}</div>`}}
+/* ================= Prüfungen ================= */
+let pform=null,popen={},pmedia=[];
+const ARTEN=['Abfrage','Ex','Schulaufgabe','Test','Sonstiges'];
+const pThemes=p=>p.themen.concat(String(p.extra||'').split(/[,;\n]/).map(x=>x.trim()).filter(Boolean));
+function stand(){const m={};U().tasks.forEach(x=>{const k=x.thema||'Ohne Thema';m[k]=m[k]||[];if(x.score!=null)m[k].push(x.score)});return Object.keys(m).map(k=>`${k}: ${m[k].length?Math.round(m[k].reduce((a,b)=>a+b,0)/m[k].length)+'% (gelöst '+m[k].length+')':'noch nicht gelöst'}`).join('\n')||'Noch keine Aufgaben gelöst.'}
+function pru(){const u=U(),t=today(),up=u.pru.filter(p=>p.date>=t).sort((a,b)=>a.date.localeCompare(b.date)),past=u.pru.filter(p=>p.date<t).sort((a,b)=>b.date.localeCompare(a.date));
+ const td=[];up.forEach(p=>p.items.filter(x=>x.d==t).forEach(x=>td.push([p,x])));
+ $('#v-pru').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">📅 Meine Prüfungen</h2><button class="btn ok" onclick="pform='new';pmedia=[];pru()">＋ Neue Prüfung</button></div>
+ ${pform?formHtml():''}
+ ${td.length?`<div class="box" style="border-color:#f59e0b"><h3>☀️ Heute dran</h3>${td.map(([p,x])=>itemHtml(p,x,true)).join('')}<div id="exo_today"></div></div>`:''}
+ ${up.map(examCard).join('')||(!pform?'<div class="box sm">Noch keine anstehende Prüfung. Lege oben eine an – du kannst beliebig viele hinzufügen.</div>':'')}
+ ${past.length?`<h3 style="margin:20px 0 10px">Vergangene Prüfungen</h3>`+past.map(p=>`<div class="box"><div class="row" style="justify-content:space-between"><span><b>${esc(p.name)}</b> <span class="pill">${esc(p.art)}</span> <span class="sm">${fmtL(p.date)}</span></span><span class="row"><span class="sm">Note:</span><select onchange="pNote(${p.id},this.value)" style="padding:6px;border-radius:8px">${['–',1,2,3,4,5,6].map(n=>`<option ${p.note==n?'selected':''}>${n}</option>`).join('')}</select><button class="btn s g" onclick="delP(${p.id},this)">🗑</button></span></div></div>`).join(''):''}`;
+ const pm=$('#pm');if(pm)pm.onchange=async e=>{for(const f of [...e.target.files].slice(0,6)){try{pmedia.push(await fileData(f,1200))}catch(x){toast('⚠️ '+x.message)}}$('#pmv').textContent=pmedia.length+' Datei(en)';e.target.value=''}}
+function formHtml(){const u=U(),p=pform=='new'?{name:'',date:addDays(today(),7),art:'Ex',themen:[],extra:'',min:30}:u.pru.find(x=>x.id==pform);
+ return `<div class="box" style="border:2px solid #2b4b80"><h3>${pform=='new'?'＋ Neue Prüfung':'✏️ Prüfung bearbeiten'}</h3>
+ <label>Name</label><input class="f" id="pn" value="${esc(p.name)}" placeholder="z. B. 2. Schulaufgabe">
+ <div class="row" style="align-items:flex-start"><div style="flex:1;min-width:160px"><label>Datum</label><input class="f" type="date" id="pd" value="${p.date}"></div><div style="flex:1;min-width:160px"><label>Art</label><select id="pa" class="f">${ARTEN.map(a=>`<option ${p.art==a?'selected':''}>${a}</option>`).join('')}</select></div><div style="flex:1;min-width:160px"><label>Lernzeit pro Tag</label><select id="pmin" class="f">${[15,20,30,45,60].map(m=>`<option value="${m}" ${p.min==m?'selected':''}>${m} min</option>`).join('')}</select></div></div>
+ <label>Themen aus dem Lehrplan</label>${u.lehrplan.length?lpTree(u,1,p.themen):`<small class="sm">Noch kein Lehrplan hinterlegt (⚙️ → Benutzer). Trag die Themen einfach unten ein.</small>`}
+ <label>Weitere Themen (mit Komma trennen)</label><input class="f" id="pex" value="${esc(p.extra||'')}" placeholder="z. B. Bruchgleichungen, Prozentrechnung">
+ <label>Lernmaterial (Fotos von Heft/Buch, PDF) – optional</label><label class="btn g up s" style="display:inline-block">📎 Hinzufügen<input type="file" id="pm" accept="image/*,application/pdf" multiple></label> <span id="pmv" class="sm">${pmedia.length?pmedia.length+' Datei(en)':''}</span>
+ <div class="chk"><input type="checkbox" id="pmk" checked><span>Lernplan gleich erstellen${pform!='new'?' (alter Plan wird ersetzt, Erledigtes bleibt)':''}</span></div>
+ <div class="row" style="margin-top:12px"><button class="btn ok" onclick="saveP(this)">💾 Speichern</button><button class="btn g" onclick="pform=null;pmedia=[];pru()">Abbrechen</button></div></div>`}
+function lpTree(u,sel,ch=[]){return u.lehrplan.map((k,i)=>`<details class="box" style="margin:6px 0;padding:8px 12px"><summary>${sel?`<input type="checkbox" onclick="event.stopPropagation();lpAll(${i},this.checked)"> `:''}<b>${esc(k.t)}</b></summary>${k.s.map(x=>{const v=k.t+' › '+x;return `<div style="padding:3px 0 3px 8px">${sel?`<label class="chk" style="margin:4px 0"><input type="checkbox" class="thc c${i}" value="${esc(v)}" ${ch.includes(v)?'checked':''}><span>${esc(x)}</span></label>`:'• '+esc(x)}</div>`}).join('')}</details>`).join('')}
+function lpAll(i,v){$$('.c'+i).forEach(c=>c.checked=v)}
+async function saveP(b){const u=U(),n=$('#pn').value.trim(),d=$('#pd').value;if(!n||!d)return toast('Bitte Name und Datum eintragen.');
+ let p=pform=='new'?{id:Date.now(),items:[]}:u.pru.find(x=>x.id==pform);Object.assign(p,{name:n,date:d,art:$('#pa').value,min:+$('#pmin').value,themen:$$('.thc:checked').map(x=>x.value),extra:$('#pex').value.trim()});
+ if(pform=='new')u.pru.push(p);const mk=$('#pmk').checked,imgs=pmedia;pform=null;pmedia=[];save();
+ if(mk){b.disabled=true;b.textContent='… Lernplan wird erstellt …';try{await genPlan(p,imgs);popen[p.id]=1;toast('📋 Lernplan erstellt')}catch(e){toast('⚠️ '+e.message,6000)}save()}pru()}
+async function genPlan(p,imgs=[]){const t0=today(),d=dayDiff(t0,p.date),done=p.items.filter(x=>x.done);
+ const a=await ai(SYS(),`Heute ist ${fmtL(t0)}. Die ${p.art} „${p.name}“ ist am ${fmtL(p.date)} (in ${d} Tagen). Themen: ${pThemes(p).join('; ')||'(keine angegeben – richte dich nach dem Namen)'}.\nLernzeit pro Tag: etwa ${p.min} Minuten.\nKenntnisstand aus gelösten Aufgaben:\n${stand()}\n${done.length?'Bereits erledigt: '+done.map(x=>x.th+' – '+x.tx).join('; ')+'\n':''}\nErstelle einen Lernplan für jeden Tag von heute bis einschließlich dem Tag vor der Prüfung${d<1?' (die Prüfung ist heute: nur eine kurze Wiederholung)':''}. Gewichte schwache Themen stärker, plane am Ende Wiederholung und eine Probe-Prüfung ein.\nAntworte AUSSCHLIESSLICH mit Zeilen in genau diesem Format, eine Zeile pro Lerneinheit, 1 bis 3 Einheiten pro Tag:\nTT.MM.JJJJ | Thema | konkrete Tätigkeit (z. B. Aufgabentyp oder Buchseite) | Minuten\nGanz am Ende eine Zeile „MERKLISTE:“ und darunter die wichtigsten Regeln und Formeln, je Zeile „- Regel: kurzes Beispiel“${imgs.length?' (nutze dafür auch die angehängten Unterlagen)':''}.`,imgs,'low');
+ const i=a.search(/MERKLISTE/i),head=i<0?a:a.slice(0,i),merk=i<0?'':a.slice(i).replace(/^.*?MERKLISTE\**\s*:?\**/i,'').trim(),items=[];
+ head.split('\n').forEach(l=>{const m=l.replace(/\*\*/g,'').match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*(\d+)/);if(m)items.push({id:uid(),d:(m[3].length==2?'20'+m[3]:m[3])+'-'+pad(m[2])+'-'+pad(m[1]),th:m[4].trim(),tx:m[5].trim(),min:+m[6],done:false})});
+ if(items.length){p.items=done.concat(items.filter(x=>x.d>=t0));p.merk=merk||p.merk||'';p.plan=''}else p.plan=a;p.upd=t0}
+function itemHtml(p,x,showName){const t=today();return `<label class="pit ${x.done?'done':x.d<t?'miss':''}"><input type="checkbox" ${x.done?'checked':''} onchange="itDone(${p.id},'${x.id}',this.checked)"><span>${showName?`<span class="pill">${esc(p.name)}</span> `:''}<b>${mtx(x.th)}</b> – ${mtx(x.tx)} <small class="sm">(${x.min} min)</small></span><button class="mini" onclick="event.preventDefault();itUeb(${p.id},'${x.id}',this,${showName?1:0})" title="Passende Aufgaben">✍️ Üben</button></label>`}
+function planHtml(p){if(!p.items.length)return p.plan?`<div class="tip md">${md(p.plan)}</div>`:'<div class="sm">Noch kein Lernplan – tippe auf „🔄 Lernplan erstellen“.</div>';const g={},t=today();p.items.forEach(x=>(g[x.d]=g[x.d]||[]).push(x));
+ return Object.keys(g).sort().map(d=>`<div class="pday ${d==t?'today':d<t?'past':''}"><div class="pdh">${fmtD(d)}${d==t?' · heute':''}</div>${g[d].map(x=>itemHtml(p,x)).join('')}</div>`).join('')+(p.merk?`<details class="box" style="margin-top:10px;background:#fffdf5"><summary>📌 Merkliste</summary><div class="md" style="margin-top:8px">${md(p.merk)}</div></details>`:'')}
+function examCard(p){const d=dayDiff(today(),p.date),it=p.items,dn=it.filter(x=>x.done).length,pc=it.length?Math.round(dn/it.length*100):0,th=pThemes(p),miss=it.filter(x=>!x.done&&x.d<today()).length;
+ return `<div class="box"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0"><b style="font-size:1.15em">${esc(p.name)}</b> <span class="pill">${esc(p.art)}</span><div class="sm" style="margin-top:4px">${fmtL(p.date)}</div>${th.length?`<div class="sm" style="margin-top:4px">${th.map(x=>esc(x.split(' › ').pop())).join(' · ')}</div>`:''}</div><div class="cd ${d<=3?'hot':''}">${d==0?'!':d}<small>${d==0?'heute':d==1?'Tag':'Tage'}</small></div></div>
+ ${it.length?`<div class="pbar"><i style="width:${pc}%"></i></div><div class="sm">${dn} von ${it.length} Lerneinheiten erledigt${miss?` · <b style="color:#c62828">${miss} verpasst</b> – „Plan anpassen“ verteilt sie neu`:''}</div>`:''}
+ <div class="row" style="margin-top:12px"><button class="btn s ${popen[p.id]?'':'g'}" onclick="popen[${p.id}]=!popen[${p.id}];pru()">📋 Lernplan</button><button class="btn s g" onclick="pUeb(${p.id},this)">✨ Üben</button><button class="btn s g" onclick="probe(${p.id},this)">📝 Probe-${esc(p.art=='Sonstiges'?'Prüfung':p.art)}</button><button class="btn s g" onclick="replan(${p.id},this)">🔄 ${it.length||p.plan?'Plan anpassen':'Lernplan erstellen'}</button><button class="btn s g" onclick="pform=${p.id};pmedia=[];pru();scrollTo(0,0)">✏️</button><button class="btn s g" onclick="delP(${p.id},this)">🗑</button></div>
+ ${popen[p.id]?`<div style="margin-top:10px">${planHtml(p)}</div>`:''}
+ ${p.probe?`<details class="box" style="margin-top:10px"><summary>📝 Probe-${esc(p.art)} (${new Date(p.probeD||Date.now()).toLocaleDateString('de-DE')})</summary>${taskList(splitTasks(p.probe),pThemes(p)[0]||p.name)}</details>`:''}
+ <div id="exo${p.id}"></div></div>`}
+function itDone(pid,iid,v){const p=U().pru.find(x=>x.id==pid),x=p&&p.items.find(y=>y.id==iid);if(!x)return;x.done=v;save();if(v)toast('✅ Erledigt!',1500);pru()}
+async function itUeb(pid,iid,b,today_){const p=U().pru.find(x=>x.id==pid),x=p.items.find(y=>y.id==iid),o=$(today_?'#exo_today':'#exo'+pid);b.disabled=true;o.innerHTML='<div class="tip"><i>… erstelle passende Aufgaben …</i></div>';
+ try{o.innerHTML=`<div class="sm" style="margin-top:8px">Aufgaben zu: <b>${esc(x.th)}</b></div>`+taskList(await genTasks(x.th+' ('+x.tx+')','passend zur '+p.art,2),x.th)}catch(e){o.innerHTML=`<div class="tip">⚠️ ${esc(e.message)}</div>`}b.disabled=false}
+async function pUeb(id,b){const p=U().pru.find(x=>x.id==id),o=$('#exo'+id),th=pThemes(p);b.disabled=true;o.innerHTML='<div class="tip"><i>… erstelle Aufgaben …</i></div>';
+ try{o.innerHTML=taskList(await genTasks(th.join(', ')||p.name,'wie in einer '+p.art,3),th[0]||p.name)}catch(e){o.innerHTML=`<div class="tip">⚠️ ${esc(e.message)}</div>`}b.disabled=false}
+async function probe(id,b){const p=U().pru.find(x=>x.id==id);b.disabled=true;b.textContent='… erstelle …';
+ try{p.probe=await ai(SYS(),`Erstelle eine realistische Probe-${p.art} für Jahrgangsstufe ${U().klasse} (bayerisches Gymnasium, Schulbuch ${U().buch}) zu: ${pThemes(p).join('; ')||p.name}. Bearbeitungszeit: ${p.art=='Schulaufgabe'?'45 bis 60':p.art=='Ex'?'etwa 20':p.art=='Abfrage'?'etwa 10':'etwa 30'} Minuten. Nummeriere die Aufgaben 1., 2., 3. …, jede in einem eigenen Absatz, Teilaufgaben mit a), b) in eigenen Zeilen, und gib bei jeder Aufgabe die Bewertungseinheiten an, z. B. „(4 BE)“. Keine Lösungen, keine Einleitung.`,[],'low');p.probeD=Date.now();save();toast('📝 Probe-'+p.art+' erstellt – unten in der Karte')}catch(e){toast('⚠️ '+e.message,6000)}pru()}
+async function replan(id,b){const p=U().pru.find(x=>x.id==id);b.disabled=true;b.textContent='… plane …';try{await genPlan(p,[]);popen[id]=1;save();toast('📋 Plan angepasst')}catch(e){toast('⚠️ '+e.message,6000)}pru()}
+function delP(id,b){if(!b.a){b.a=1;b.textContent='Wirklich?';setTimeout(()=>{if(b.isConnected){b.a=0;b.textContent='🗑'}},3000);return}U().pru=U().pru.filter(x=>x.id!=id);save();pru()}
+function pNote(id,v){const p=U().pru.find(x=>x.id==id);p.note=v=='–'?null:+v;save();toast('Note gespeichert')}
+/* ================= Einstellungen ================= */
+let sv='main';
+const KL=n=>[5,6,7,8,9,10,11,12,13].map(k=>`<option ${k==n?'selected':''}>${k}</option>`).join('');
+const sel=(id,k,o,c)=>`<select class="f" onchange="uset(${id},'${k}',this.value)">${o.map(x=>`<option value="${x[0]}" ${x[0]==c?'selected':''}>${x[1]}</option>`).join('')}</select>`;
+const rng=(id,k,a,b,v)=>`<input type="range" min="${a}" max="${b}" value="${v}" onchange="uset(${id},'${k}',+this.value)" style="width:100%">`;
+const num=(id,k,a,b,v)=>`<input class="f" type="number" min="${a}" max="${b}" value="${v}" onchange="uset(${id},'${k}',+this.value)">`;
+const chk=(id,k,v,t)=>`<label class="chk"><input type="checkbox" ${v?'checked':''} onchange="uset(${id},'${k}',this.checked)"><span>${t}</span></label>`;
+function uset(id,k,v){S.users.find(x=>x.id==id).set[k]=v;save()}
+const card=(t,b)=>`<div class="box"><h3>${t}</h3>${b}</div>`,back=(t,l='‹ Zurück')=>`<button class="btn g" style="margin-bottom:10px" onclick="sv='${t}';sett()">${l}</button>`;
+function sett(){const h=$('#v-set');
+ if(S.pin&&!pinOK){h.innerHTML=`<div class="box pinbox"><h3>🔒 Elternbereich</h3><p class="sm">Die Einstellungen sind mit einer PIN geschützt.</p><input class="f" id="pinin" type="password" inputmode="numeric" maxlength="8" style="text-align:center;font-size:26px;letter-spacing:8px"><br><br><button class="btn" onclick="pinTry()">Öffnen</button></div>`;const i=$('#pinin');i.focus();i.onkeydown=e=>{if(e.key=='Enter')pinTry()};return}
+ if(sv=='main'){h.innerHTML=card('⚙️ Einstellungen',`<div style="display:flex;flex-direction:column;gap:8px">${[['users','👤 Benutzer & persönliche Einstellungen'],['ki','🤖 KI-Anbieter & Modelle'],['pin','🔒 Eltern-PIN'],['bk','💾 Backup & Speicher']].map(x=>`<button class="btn g" style="text-align:left" onclick="sv='${x[0]}';sett()">${x[1]} ›</button>`).join('')}</div><p class="sm" style="margin-top:14px">Heute ${S.usage.d==today()?S.usage.n:0} KI-Anfragen von diesem Gerät.</p>`);return}
+ if(sv=='users'){h.innerHTML=back('main')+card('👤 Benutzer',S.users.map(x=>`<button class="btn g" style="display:block;width:100%;text-align:left;margin-bottom:8px" onclick="sv='user:${x.id}';sett()">👤 ${esc(x.name)} · Klasse ${x.klasse} · ${x.tasks.length} Aufgaben ›</button>`).join('')+`<div class="row" style="margin-top:10px"><input class="f" id="nn" placeholder="Neuer Benutzer" style="flex:1;min-width:130px"><select id="nk" class="f" style="width:auto">${KL(8)}</select><button class="btn" onclick="addU()">＋ Anlegen</button></div>`);return}
+ if(sv=='ki'){const mods=['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.1-flash-lite','gemini-3.5-flash','gemini-3.7-flash','gemini-3.8-flash'];
+  h.innerHTML=back('main')+card('🤖 KI-Anbieter',`<label>Anbieter</label><select class="f" id="kp"><option value="gemini" ${S.prov=='gemini'?'selected':''}>Google Gemini (empfohlen)</option><option value="openrouter" ${S.prov=='openrouter'?'selected':''}>OpenRouter</option></select>
+  <datalist id="gml">${mods.map(m=>`<option value="${m}">`).join('')}</datalist>
+  <h3 style="margin-top:18px">Google Gemini</h3><label>Gemini-Schlüssel</label><input class="f" id="ky" type="password" value="${esc(S.key)}">
+  <label>Hauptmodell (Tipps, Erklärungen, Fragen)</label><input class="f" id="md" list="gml" value="${esc(S.model)}"><small class="sm">Empfohlen: gemini-3.5-flash-lite – schnell, ca. 500 Gratis-Anfragen pro Tag.</small>
+  <label>Bewertungsmodell (nur „Fertig“)</label><input class="f" id="emd" list="gml" value="${esc(S.emodel)}"><small class="sm">Empfohlen: gemini-3.6-flash – liest Handschrift genauer, aber nur ca. 20 Gratis-Anfragen pro Tag. Ist das Limit erreicht, bewertet automatisch das Hauptmodell.</small>
+  <h3 style="margin-top:18px">OpenRouter</h3><label>OpenRouter-Schlüssel</label><input class="f" id="ok" type="password" value="${esc(S.okey)}"><label>OpenRouter-Modell</label><input class="f" id="om" value="${esc(S.omodel)}"><small class="sm">Gratis: 50 Anfragen pro Tag (1000 nach einmaliger Aufladung von 10 $).</small><br><br>
+  <button class="btn" onclick="saveKI();toast('Gespeichert ✓')">💾 Speichern</button> <button class="btn g" onclick="testConn()">🔌 Verbindung testen</button><div id="tres" class="tip" hidden></div>
+  <p class="sm" style="margin-top:14px">Heute ${S.usage.d==today()?S.usage.n:0} KI-Anfragen von diesem Gerät. Gemini-Limits gelten pro Google-Projekt und starten täglich um 9 Uhr neu. Deine aktuellen Limits siehst du im Google AI Studio.</p>`);return}
+ if(sv=='pin'){h.innerHTML=back('main')+card('🔒 Eltern-PIN',`<p class="sm">Mit einer PIN können Kinder die Einstellungen (Bewertung, Abzüge, KI-Schlüssel) nicht verändern. Hinweis: Das ist ein einfacher Schutz – die PIN liegt unverschlüsselt im Browser.</p><label>${S.pin?'Neue PIN':'PIN festlegen'} (4–8 Ziffern)</label><input class="f" id="np" type="password" inputmode="numeric" maxlength="8"><br><br><button class="btn" onclick="setPin()">💾 Speichern</button> ${S.pin?'<button class="btn r" onclick="S.pin=\'\';save();toast(\'PIN entfernt\');sett()">PIN entfernen</button>':''}`);return}
+ if(sv=='bk'){let sz=0;try{sz=(localStorage.getItem('ml')||'').length}catch(e){}
+  h.innerHTML=back('main')+card('💾 Backup',`<label class="chk"><input type="checkbox" id="bkk"><span>KI-Schlüssel mitexportieren</span></label><div class="row"><button class="btn g" onclick="exp()">⬇︎ Exportieren</button><label class="btn g up" style="margin:0">⬆︎ Importieren<input type="file" accept=".json,application/json" onchange="imp(this)"></label></div><p class="sm">Damit ziehst du Benutzer, Aufgaben, Prüfungen und Einstellungen auf ein anderes Gerät um. Mach ab und zu ein Backup – Browser-Speicher kann verloren gehen.</p><p class="sm">Belegter Speicher: ca. ${(sz/1024/1024*2).toFixed(1)} MB von ca. 5–10 MB.</p>`);return}
+ if(sv.startsWith('user:'))userSett(+sv.slice(5))}
+function pinTry(){if($('#pinin').value==S.pin){pinOK=true;sett()}else{toast('Falsche PIN');$('#pinin').value=''}}
+function setPin(){const v=$('#np').value.trim();if(!/^\d{4,8}$/.test(v))return toast('Bitte 4 bis 8 Ziffern.');S.pin=v;pinOK=true;save();toast('🔒 PIN gespeichert');sv='main';sett()}
+function userSett(id){const u=S.users.find(x=>x.id==id);if(!u){sv='users';return sett()}const s=u.set;
+ $('#v-set').innerHTML=back('users','‹ Benutzer')+
+ card('👤 Profil',`<label>Name</label><div class="row"><input class="f" id="un" value="${esc(u.name)}" style="flex:1"><button class="btn g" onclick="ren(${id})">💾</button></div>
+  <label>Klasse</label><select class="f" onchange="setKlasse(${id},+this.value)">${KL(u.klasse)}</select><small class="sm">Beim Ändern der Klasse wird der Lehrplan gelöscht.</small>
+  <label>Schulbuch</label><div class="row"><input class="f" id="ubk" value="${esc(u.buch)}" style="flex:1"><button class="btn g" onclick="S.users.find(x=>x.id==${id}).buch=$('#ubk').value.trim()||'Lambacher Schweizer Bayern';save();toast('Gespeichert ✓')">💾</button></div>
+  <label>Tägliches Lernziel (Minuten, 0 = aus)</label>${num(id,'ziel',0,240,s.ziel)}
+  <label>Notenschlüssel (Prozent für Note 1, 2, 3, 4, 5)</label><input class="f" value="${esc(s.nsch)}" onchange="uset(${id},'nsch',this.value)"><small class="sm">Standard: 92, 81, 67, 50, 30</small>`)+
+ card('📖 Lehrplan · '+esc(u.buch),u.lehrplan.length?`<div>${lpTree(u,0)}</div><br><button class="btn r" id="lpd" onclick="lpDel(${id})">🗑 Lehrplan löschen</button>`:`<p class="sm">Fotografiere das Inhaltsverzeichnis deines Buchs (auch mehrere Seiten) – oder füge es als Text ein.</p><label class="btn up" style="display:inline-block">📖 Inhaltsverzeichnis fotografieren<input type="file" id="lpf" accept="image/*" multiple></label>
+  <details style="margin-top:12px"><summary>✍️ Als Text einfügen</summary><textarea id="lpt" placeholder="# Kapitel 1 Titel&#10;- Lerneinheit 1&#10;- Lerneinheit 2&#10;# Kapitel 2 …"></textarea><button class="btn g s" onclick="lpText(${id})">Übernehmen</button></details>`)+
+ card('✍️ Schreiben',`${chk(id,'finger',s.finger,'✋ Mit dem Finger schreiben (ohne Apple Pencil). Scrollen dann mit zwei Fingern.')}${chk(id,'links',s.links,'🫲 Linkshänder: KI-Leiste rechts statt links')}
+  <label>Papier</label>${sel(id,'paper',[['grid','Kariert'],['lines','Liniert'],['dots','Punkte'],['blank','Blanko']],s.paper)}<label>Kästchengröße</label>${rng(id,'gs',18,44,s.gs)}<label>Radiergröße</label>${rng(id,'erase',10,60,s.erase)}<label>Laser: Größe</label>${rng(id,'lasers',2,10,s.lasers)}<label>Lineal: Pixel pro cm</label>${num(id,'pxcm',20,120,s.pxcm)}<small class="sm">So einstellen, dass bei 100 % Zoom 10 cm auf dem Display 10 cm sind.</small>`)+
+ card('🧠 KI & Bewertung',`<label>Erklärstil</label>${sel(id,'stil',[['kurz','Kurz'],['normal','Normal'],['ausführlich','Ausführlich']],s.stil)}<label>Bewertung</label>${sel(id,'streng',[['mild','Mild'],['normal','Normal'],['streng','Streng']],s.streng)}
+  <label>Abzug pro Fehlversuch (Prozentpunkte)</label>${num(id,'abzug',0,50,s.abzug)}<label>Abzug pro benutztem Tipp (Prozentpunkte)</label>${num(id,'tipab',0,20,s.tipab)}<label>Mindestpunkte bei richtiger Lösung</label>${num(id,'minp',0,100,s.minp)}
+  <label>Höchstens so viele „Nächster Schritt“ pro Aufgabe (0 = unbegrenzt)</label>${num(id,'maxstep',0,20,s.maxstep)}
+  ${chk(id,'pre',s.pre,'Regeln im Hintergrund vorladen (schneller, kostet 1 Anfrage pro Aufgabe)')}${chk(id,'kio',s.kio,'KI-Leiste beim Lösen automatisch öffnen')}`)+
+ card('🗂 Daten',`<div class="row"><button class="btn g" id="dt${id}" onclick="delTasks(${id})">🗑 Alle Aufgaben löschen</button><button class="btn r" id="dl${id}" onclick="delU(${id})">🗑 Benutzer löschen</button></div>`);
+ const f=$('#lpf');if(f)f.onchange=e=>lpScan(id,e)}
+function parseLP(a){const L=[];a.split('\n').forEach(l=>{l=l.trim();let m;if(m=l.match(/^#+\s*(.+)/))L.push({t:m[1].replace(/\*\*/g,'').trim(),s:[]});else if((m=l.match(/^[-*•]\s*(.+)/))&&L.length)L[L.length-1].s.push(m[1].replace(/\*\*/g,'').trim())});return L}
+function lpText(id){const L=parseLP($('#lpt').value);if(!L.length)return toast('Format: Kapitel mit „# “, Lerneinheiten mit „- “.');S.users.find(x=>x.id==id).lehrplan=L;save();sett();toast('Lehrplan gespeichert ✓')}
+async function lpScan(id,e){const u=S.users.find(x=>x.id==id),fs=[...e.target.files].slice(0,4);if(!fs.length)return;toast('Inhaltsverzeichnis wird gelesen …',8000);
+ try{const im=[];for(const f of fs)im.push(await fileData(f,1400));const a=await ai(SYS(),'Das sind Fotos des Inhaltsverzeichnisses meines Mathebuchs ('+u.buch+', Klasse '+u.klasse+'). Gliedere es genau wie im Buch: jedes Kapitel als Zeile „# Kapiteltitel“ (ohne römische Ziffer), darunter jede Lerneinheit und jeden Zusatzabschnitt als Zeile „- Titel“, ohne Seitenzahlen und ohne Nummerierung. Erfinde nichts.',im,'low');
+  const L=parseLP(a);if(!L.length)throw new Error('Konnte kein Inhaltsverzeichnis erkennen. Bitte nochmal fotografieren.');u.lehrplan=L;save();sett();toast('Lehrplan gespeichert ✓')}catch(x){toast('⚠️ '+x.message,6000)}}
+function setKlasse(id,v){const u=S.users.find(x=>x.id==id);u.klasse=v;u.lehrplan=[];save();users();sett();toast('Klasse geändert, Lehrplan zurückgesetzt.')}
+function lpDel(id){const b=$('#lpd');if(!b.a){b.a=1;b.textContent='Wirklich löschen?';setTimeout(()=>{if(b.isConnected){b.a=0;b.textContent='🗑 Lehrplan löschen'}},3500);return}S.users.find(x=>x.id==id).lehrplan=[];save();sett()}
+function delTasks(id){const b=$('#dt'+id);if(!b.a){b.a=1;b.textContent='Wirklich alle löschen?';setTimeout(()=>{if(b.isConnected){b.a=0;b.textContent='🗑 Alle Aufgaben löschen'}},3500);return}const u=S.users.find(x=>x.id==id);u.tasks=[];if(u==U()){cur=null;paperReset()}save();sett();toast('Aufgaben gelöscht')}
+function saveKI(){S.prov=$('#kp').value;S.okey=ckx($('#ok').value);S.omodel=$('#om').value.trim()||'openrouter/free';S.key=ckx($('#ky').value);S.model=$('#md').value.trim()||'gemini-3.5-flash-lite';S.emodel=$('#emd').value.trim();save()}
+async function testConn(){const o=$('#tres');o.hidden=false;saveKI();o.textContent='… teste '+S.prov+' …';const t0=Date.now();
+ try{const t=await ai('Antworte kurz.','Antworte nur mit dem Wort: OK',[],'minimal');o.textContent='✅ '+(S.prov=='gemini'?S.model:S.omodel)+' klappt ('+((Date.now()-t0)/1000).toFixed(1)+' s): '+t.slice(0,40)}catch(e){o.textContent='❌ '+e.message}}
+function exp(){const d={users:S.users,cur:S.cur,rc:S.rc,rcn:S.rcn,prov:S.prov,model:S.model,emodel:S.emodel,omodel:S.omodel,ver:S.ver};if($('#bkk').checked){d.key=S.key;d.okey=S.okey}
+ const b=new Blob([JSON.stringify(d)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mathe-backup-'+today()+'.json';a.click()}
+function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.users)throw 0;S.users=d.users;S.users.forEach(fixU);S.cur=d.cur||d.users[0].id;['rc','rcn'].forEach(k=>{if(d[k])S[k]=Object.assign(S[k]||{},d[k])});['prov','model','emodel','omodel','key','okey'].forEach(k=>{if(d[k])S[k]=d[k]});save();users();resetAll();sett();toast('Import fertig ✓')}catch(e){toast('Datei nicht lesbar.')}};r.readAsText(f)}
+function addU(){const n=$('#nn').value.trim();if(!n)return toast('Bitte einen Namen eingeben.');stash();const u={id:Date.now(),name:n,klasse:+$('#nk').value,tasks:[]};fixU(u);S.users.push(u);S.cur=u.id;save();users();resetAll();sv='user:'+u.id;sett();toast('Benutzer angelegt ✓')}
+function ren(id){const n=$('#un').value.trim();if(!n)return toast('Name darf nicht leer sein.');S.users.find(x=>x.id==id).name=n;save();users();sett();toast('Gespeichert ✓')}
+function delU(id){const b=$('#dl'+id);if(S.users.length<2)return toast('Mindestens ein Benutzer muss bleiben.');if(!b.a){b.a=1;b.textContent='Wirklich löschen?';setTimeout(()=>{if(b.isConnected){b.a=0;b.textContent='🗑 Benutzer löschen'}},3500);return}
+ S.users=S.users.filter(u=>u.id!=id);if(S.cur==id){S.cur=S.users[0].id;resetAll()}save();users();sv='users';sett();toast('Benutzer gelöscht')}
+window.addEventListener('pagehide',stash);document.addEventListener('visibilitychange',()=>{if(document.hidden)stash()});
+users();save();V('chat');
+</script></body></html>
